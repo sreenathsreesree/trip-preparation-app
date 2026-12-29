@@ -14,6 +14,9 @@ jest.mock('@/db/repositories', () => ({
   },
 }));
 
+const mockDeleted: string[] = [];
+jest.mock('@/lib/imageStore', () => ({ deleteAppFile: (uri: string) => mockDeleted.push(uri) }));
+
 const input = tripInput({ transportMode: 'bike', category: 'mountains' });
 
 beforeEach(async () => {
@@ -45,6 +48,19 @@ describe('trips store', () => {
 
     await useTripsStore.getState().remove(trip.id);
     expect(useTripsStore.getState().trips.map((t) => t.id)).toEqual([copy.id]);
+  });
+
+  it('removes a deleted trip’s photo and PDF files, but never one another trip still uses', async () => {
+    const repos = mockState.repos as Awaited<ReturnType<typeof setupRepositories>>;
+    const [gone, kept] = [await useTripsStore.getState().create(input, { withStarterChecklist: false }), await useTripsStore.getState().create(input, { withStarterChecklist: false })];
+    const album = (trip: string, uri: string) => repos.db.runAsync("INSERT INTO memory_photo_notes (trip_id, uri, updated_at) VALUES (?, ?, '2026')", [trip, uri]);
+    await album(gone.id, 'file:///app/inventory-images/only-here.jpg');
+    await album(gone.id, 'file:///app/inventory-images/shared.jpg');
+    await album(kept.id, 'file:///app/inventory-images/shared.jpg');
+    await repos.db.runAsync("INSERT INTO pdf_imports (id, trip_id, file_name, file_uri, status, created_at, updated_at) VALUES ('x', ?, 'plan.pdf', 'file:///app/pdf-imports/x.pdf', 'draft', '2026', '2026')", [gone.id]);
+    mockDeleted.length = 0;
+    await useTripsStore.getState().remove(gone.id);
+    expect(mockDeleted.sort()).toEqual(['file:///app/inventory-images/only-here.jpg', 'file:///app/pdf-imports/x.pdf']);
   });
 
   it('starts a trip with empty standard sections when the starter checklist is off', async () => {

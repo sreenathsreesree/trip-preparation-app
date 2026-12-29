@@ -1,6 +1,7 @@
-import { Linking, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText, Collapsible } from '@/components/ui';
+import { openLink } from '@/lib/openLink';
 import { spacing } from '@/theme';
 
 import { placesDiagnostics } from '../places/config';
@@ -56,7 +57,7 @@ export function DataSources() {
           <AppText variant="caption" tone="textSecondary">
             {s.text}
           </AppText>
-          <AppText variant="caption" tone="info" accessibilityRole="link" onPress={() => void Linking.openURL(s.url)}>
+          <AppText variant="caption" tone="info" accessibilityRole="link" onPress={() => void openLink(s.url)}>
             {s.url.replace(/^https:\/\//, '')}
           </AppText>
         </View>

@@ -2,6 +2,7 @@ import { accountScoped } from '@/lib/accountScopedStores';
 import { create } from 'zustand';
 
 import { getRepositories } from '@/db/repositories';
+import { deleteAppFile } from '@/lib/imageStore';
 import { toErrorMessage } from '@/lib/errors';
 
 import { mergePlans, standardSectionsPlan } from '../preparation/model';
@@ -100,8 +101,12 @@ export const useTripsStore = accountScoped(create<TripsState>()((set, get) => {
     },
 
     async remove(id) {
-      const { trips } = await getRepositories();
+      const { trips, storedFiles } = await getRepositories();
+      const before = await storedFiles();
       await trips.remove(id);
+      // The trip's photos and PDFs leave the phone too, unless something else still uses the file.
+      const kept = await storedFiles();
+      for (const uri of before) if (!kept.has(uri)) deleteAppFile(uri);
       set((state) => ({ trips: state.trips.filter((trip) => trip.id !== id) }));
     },
 

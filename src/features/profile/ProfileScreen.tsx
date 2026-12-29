@@ -11,6 +11,7 @@ import { AccountCard } from '@/features/auth/components/AccountCard';
 import { BackupCard } from '@/features/sync/BackupCard';
 
 import { DataSources } from './DataSources';
+import { ProblemReport } from './ProblemReport';
 import { toErrorMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme';
 
@@ -94,8 +95,6 @@ export function ProfileScreen() {
               <InfoRow label="Checklist templates" value={stats ? String(stats.templates) : '…'} />
               <View style={styles.divider} />
               <InfoRow label="Inventory items" value={stats ? String(stats.inventory) : '…'} testID="profile-inventory-count" />
-              <View style={styles.divider} />
-              <InfoRow label="Database schema" value={stats ? `v${stats.schemaVersion}` : '…'} />
             </>
           )}
         </Card>
@@ -112,7 +111,9 @@ export function ProfileScreen() {
             Nothing forgotten. Everything ready.
           </AppText>
         </Card>
+        <Button label="Privacy and your data" icon="shield-account-outline" variant="secondary" onPress={() => router.push('/privacy')} fullWidth testID="profile-privacy" />
         <DataSources />
+        <ProblemReport version={appVersion} dataVersion={stats?.schemaVersion ?? null} />
       </View>
     </Screen>
   );

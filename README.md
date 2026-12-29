@@ -20,6 +20,8 @@ npm start          # Expo dev server — press i (iOS), a (Android) or w (web)
   [docs/android-device-testing.md](docs/android-device-testing.md) for account setup, installing the
   APK and connecting to the dev server. Expo Go only works if its installed version supports SDK 58.
 - **Local native builds** (Android Studio / Xcode installed): `npx expo run:android` / `npx expo run:ios`.
+- **Before a public release**: [docs/production-readiness.md](docs/production-readiness.md) lists what is
+  left, and [docs/privacy-policy.md](docs/privacy-policy.md) is the draft policy.
 - **Web**: `npm run web`. Following the expo-sqlite web guidance, `metro.config.js` adds
   `COEP`/`COOP` headers and the `expo-router` plugin config adds them for EAS Hosting. Note: with
   SDK 58's dev server the Metro hook only reaches bundle responses, not the HTML page, so the dev

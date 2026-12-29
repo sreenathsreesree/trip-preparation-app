@@ -9,21 +9,7 @@
 // the browser (same profile) to check persistence, and finally delete a trip.
 // See harness.mjs for the server, browser and assertion helpers.
 
-import {
-  BASE,
-  byId,
-  check,
-  EXTERNAL_BASE,
-  iso,
-  launch,
-  plannerAdd, plannerMove,
-  run,
-  setStep,
-  shot,
-  text,
-  waitText,
-  within,
-} from './harness.mjs';
+import { BASE, byId, check, expand, EXTERNAL_BASE, iso, launch, plannerAdd, plannerMove, run, setStep, shot, text, waitText, within } from './harness.mjs';
 
 const now = new Date();
 const start = new Date(now.getFullYear(), now.getMonth() + 1, 5);
@@ -337,6 +323,25 @@ await run('Web smoke test', async () => {
   await shot(page, '12-profile');
   check(true, 'profile reports 1 stored trip');
   check(errors.length === 0, `no uncaught page errors after restart (${errors.join(' | ') || 'none'})`);
+
+  setStep('privacy information');
+  await byId(page, 'profile-privacy').click();
+  await byId(page, 'privacy-screen').waitFor();
+  check((await text(page, 'privacy-screen')).includes('No adverts, no tracking'), 'privacy screen explains what is stored and sent');
+  await shot(page, '13-privacy');
+  await page.goBack();
+
+  setStep('an unexpected failure is shown in plain words and kept on the phone');
+  await byId(page, 'profile-screen').waitFor();
+  await page.evaluate(() => void Promise.reject(new Error('Test failure for asha@example.com')));
+  await byId(page, 'problem-banner').waitFor();
+  check(!(await text(page, 'problem-banner')).includes('Test failure'), 'the banner has no technical text');
+  await expand(page, 'about-problems');
+  const noted = await text(page, 'about-problem-item');
+  check(noted.includes('Test failure for [email]'), `the note leaves out the address (${noted})`);
+  await byId(page, 'about-problems-clear').click();
+  await byId(page, 'about-problem-item').waitFor({ state: 'detached' });
+  check(true, 'the list can be cleared');
   await context.close();
 
 });

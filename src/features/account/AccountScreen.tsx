@@ -1,13 +1,15 @@
+import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { AppText, Button, Card, Notice } from '@/components/ui';
+import { useAuthStore } from '@/features/auth/authStore';
+import { UserBadge } from '@/features/auth/components/UserBadge';
 import { confirmAction } from '@/lib/confirm';
 import { colors, spacing } from '@/theme';
 
-import { useAuthStore } from './authStore';
-import { UserBadge } from './components/UserBadge';
+import { DeleteAccount } from './DeleteAccount';
 
 /** Signed-in account details and sign-out. Protected: only reachable when signed in. */
 export function AccountScreen() {
@@ -62,6 +64,9 @@ export function AccountScreen() {
         onPress={() => void onSignOut()}
         testID="account-sign-out"
       />
+
+      <Button label="Privacy and your data" icon="shield-account-outline" variant="ghost" onPress={() => router.push('/privacy')} testID="account-privacy" />
+      <DeleteAccount />
     </Screen>
   );
 }

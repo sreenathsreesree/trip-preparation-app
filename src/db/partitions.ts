@@ -1,3 +1,4 @@
+import { storedFiles } from './files';
 import type { Database } from './types';
 
 /**
@@ -44,6 +45,26 @@ async function counts(db: Database, tables: readonly string[]): Promise<Record<s
   const result: Record<string, number> = {};
   for (const t of tables) result[t] = (await db.getFirstAsync<{ n: number }>(`SELECT COUNT(*) AS n FROM ${quote(t)}`, []))?.n ?? 0;
   return result;
+}
+
+/**
+ * Permanently empties an account's database after that account was deleted, and
+ * returns the `file:` addresses its rows pointed at so the photos and documents
+ * can be removed as well. Verified before committing; freed pages are cleared so
+ * the text is not left behind in the file.
+ */
+export async function eraseDatabase(db: Database): Promise<string[]> {
+  const tables = await userTables(db);
+  const files = await storedFiles(db);
+  await db.withTransactionAsync(async () => {
+    await db.execAsync('PRAGMA defer_foreign_keys = ON');
+    for (const t of tables) await db.runAsync(`DELETE FROM ${quote(t)}`, []);
+    const left = await counts(db, tables);
+    const wrong = tables.filter((t) => left[t] !== 0);
+    if (wrong.length) throw new Error(`Rows are left in: ${wrong.join(', ')}`);
+  });
+  await db.execAsync('VACUUM');
+  return [...files];
 }
 
 /**

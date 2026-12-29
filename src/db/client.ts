@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 
 import { migrate } from './migrate';
 import { migrations } from './migrations';
-import { copyDatabase, databaseNameFor, LEGACY_DATABASE_NAME, legacyOwner, partitionFor, type Partition } from './partitions';
+import { copyDatabase, databaseNameFor, eraseDatabase, LEGACY_DATABASE_NAME, legacyOwner, partitionFor, type Partition } from './partitions';
 import { serializeTransactions } from './serialize';
 import type { Database } from './types';
 
@@ -82,6 +82,55 @@ function openPartition(partition: Partition): Promise<Database> {
     connections.set(partition, promise);
   }
   return promise;
+}
+
+async function eraseMarker() {
+  const marker = await openDatabaseAsync(MARKER_DATABASE_NAME);
+  await marker.execAsync('CREATE TABLE IF NOT EXISTS erase_pending (partition TEXT PRIMARY KEY)');
+  return marker;
+}
+
+/** Deletes one file the erased rows pointed at (kept outside: this module only knows databases). */
+type DeleteFile = (uri: string) => void;
+
+async function eraseNow(partition: Partition, deleteFile: DeleteFile): Promise<void> {
+  const db = await openPartition(partition);
+  const files = await eraseDatabase(db);
+  // The write-ahead log still holds the old pages until it is truncated.
+  if (Platform.OS !== 'web') await db.execAsync('PRAGMA wal_checkpoint(TRUNCATE)');
+  // The pre-partition file is a recovery copy of the same account's data: it has to go too.
+  const legacy = await openRaw(LEGACY_DATABASE_NAME);
+  const version = (await legacy.getFirstAsync<{ user_version: number }>('PRAGMA user_version', []))?.user_version ?? 0;
+  if (version > 0 && (await legacyOwner(legacy)) === partition) {
+    files.push(...(await eraseDatabase(legacy)));
+    if (Platform.OS !== 'web') await legacy.execAsync('PRAGMA wal_checkpoint(TRUNCATE)');
+  }
+  files.forEach(deleteFile);
+  await (await eraseMarker()).runAsync('DELETE FROM erase_pending WHERE partition = ?', [partition]);
+}
+
+/**
+ * Removes a deleted account's trips, photos and documents from this phone. Only ever
+ * called for an account that no longer exists on the server; the guest's data and other
+ * accounts are not touched. Remembered until done, so closing the app half-way does not
+ * leave it behind (see `finishPendingErases`).
+ */
+export async function eraseAccountData(userId: string, deleteFile: DeleteFile): Promise<void> {
+  await markAccountForErase(userId);
+  await eraseNow(partitionFor(userId), deleteFile);
+}
+
+/** Records that an account's data must go, before anything else can be interrupted. */
+export async function markAccountForErase(userId: string): Promise<void> {
+  const partition = partitionFor(userId);
+  if (partition === 'guest') throw new Error('Only an account can be erased.');
+  await (await eraseMarker()).runAsync('INSERT OR IGNORE INTO erase_pending (partition) VALUES (?)', [partition]);
+}
+
+/** Finishes an erase that was interrupted (called once at startup). */
+export async function finishPendingErases(deleteFile: DeleteFile): Promise<void> {
+  const rows = await (await eraseMarker()).getAllAsync<{ partition: Partition }>('SELECT partition FROM erase_pending', []);
+  for (const { partition } of rows) if (partition !== 'guest') await eraseNow(partition, deleteFile);
 }
 
 let active: Partition = 'guest';

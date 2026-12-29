@@ -102,6 +102,59 @@ describe('account partitions', () => {
     }
   });
 
+  it('erasing a deleted account empties its own data only, and returns its files', async () => {
+    await legacyPhone('A’s Kerala trip', A); // also leaves the pre-partition recovery copy
+    const client = await freshClient();
+    const guest = await client.getPartitionDatabase('guest');
+    const a = await client.getPartitionDatabase(partitionFor(A));
+    const b = await client.getPartitionDatabase(partitionFor(B));
+    await tripsIn(guest).create(tripInput({ name: 'Guest trip', destinations: [] }), { sections: [] });
+    await tripsIn(b).create(tripInput({ name: 'B’s Goa trip', destinations: [] }), { sections: [] });
+    const [aTrip] = await tripsIn(a).list();
+    const journal = createJournalRepository(a, deps());
+    const entry = await journal.create(aTrip!.id, { entryDate: '2026-12-21', title: 'Secret', body: 'words', mood: null, placeNodeId: null, visibility: 'private' } as never);
+    await a.runAsync("INSERT INTO journal_photos (id, entry_id, uri, created_at) VALUES ('p1', ?, 'file:///data/app/files/inventory-images/a.jpg', '2026-12-21T00:00:00Z')", [entry.id]);
+    const nodeId = (await a.getFirstAsync<{ id: string }>('SELECT id FROM trip_plan_nodes LIMIT 1', []))!.id;
+    await a.runAsync(
+      `INSERT INTO plan_node_memories (node_id, trip_id, photos, created_at, updated_at) VALUES (?, ?, '["file:///data/app/files/inventory-images/b.jpg","drive:1"]', '2026', '2026')`,
+      [nodeId, aTrip!.id],
+    );
+
+    const files: string[] = [];
+    await client.eraseAccountData(A, (uri) => files.push(uri));
+
+    expect(files.sort()).toEqual(['file:///data/app/files/inventory-images/a.jpg', 'file:///data/app/files/inventory-images/b.jpg']);
+    const everything = async (db: Database) => {
+      const tables = await db.getAllAsync<{ name: string }>("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'", []);
+      let n = 0;
+      for (const t of tables) n += (await db.getFirstAsync<{ n: number }>(`SELECT COUNT(*) AS n FROM "${t.name}"`, []))!.n;
+      return n;
+    };
+    expect(await everything(a)).toBe(0);
+    expect(await everything(mockFiles.get('trip-prep.db')!)).toBe(0);
+    expect(await names(guest)).toEqual(['Guest trip']);
+    expect(await names(b)).toEqual(['B’s Goa trip']);
+    await expect(client.eraseAccountData('', () => undefined)).rejects.toThrow('Only an account');
+  });
+
+  it('finishes an interrupted erase at the next start, and never erases anyone else', async () => {
+    await legacyPhone('A’s Kerala trip', A);
+    const first = await freshClient();
+    const b = await first.getPartitionDatabase(partitionFor(B));
+    await tripsIn(b).create(tripInput({ name: 'B’s Goa trip', destinations: [] }), { sections: [] });
+    await first.getPartitionDatabase(partitionFor(A));
+    await first.markAccountForErase(A); // the app is closed here
+
+    const next = await freshClient();
+    await next.finishPendingErases(() => undefined);
+    expect(await names(await next.getPartitionDatabase(partitionFor(A)))).toEqual([]);
+    expect(await names(await next.getPartitionDatabase(partitionFor(B)))).toEqual(['B’s Goa trip']);
+    // Done once: data added later under the same id is not erased again.
+    await tripsIn(await next.getPartitionDatabase(partitionFor(A))).create(tripInput({ name: 'Later', destinations: [] }), { sections: [] });
+    await next.finishPendingErases(() => undefined);
+    expect(await names(await next.getPartitionDatabase(partitionFor(A)))).toEqual(['Later']);
+  });
+
   it('Account B cannot upload Account A’s records, and A’s database refuses to sync as B', async () => {
     await legacyPhone('A’s Kerala trip', A);
     const client = await freshClient();

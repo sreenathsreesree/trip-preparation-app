@@ -18,6 +18,7 @@ import { createTripRepository } from '@/features/trips/tripRepository';
 import { createId } from '@/lib/id';
 
 import { getDatabase, getPartitionDatabase } from './client';
+import { storedFiles } from './files';
 import type { Partition } from './partitions';
 import { createClothingRepository } from '@/features/clothing/clothingRepository';
 import { createCoverRepository } from '@/features/covers/coverRepository';
@@ -40,6 +41,7 @@ export async function getRepositories(partition?: Partition) {
   const checklists = createChecklistRepository(db, { createId });
   const packing = createPackingRepository(db, { createId });
   return {
+    storedFiles: () => storedFiles(db),
     trips: createTripRepository(db, { createId }),
     checklists,
     sectionExtras: createSectionExtrasRepository(db, { createId, checklists }),

@@ -17,8 +17,9 @@ import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ProblemBanner } from '@/components/layout/ProblemBanner';
 import { ErrorState } from '@/components/ui';
-import { activePartition, getDatabase, onPartitionChange, setActiveAccount } from '@/db/client';
+import { activePartition, finishPendingErases, getDatabase, onPartitionChange, setActiveAccount } from '@/db/client';
 import { partitionFor, partitionUserId, type Partition } from '@/db/partitions';
 import { useAuthStore } from '@/features/auth/authStore';
 import { PhotoUploadWatcher } from '@/features/journal/components/PhotoUploadWatcher';
@@ -27,18 +28,25 @@ import { SharedTripsWatcher } from '@/features/sharing/SharedTripsWatcher';
 import { SyncWatcher } from '@/features/sync/SyncWatcher';
 import { ArrivalWatcher } from '@/features/planner/components/ArrivalWatcher';
 import { resetAccountScopedStores } from '@/lib/accountScopedStores';
+import { installGlobalErrorHandling } from '@/lib/globalErrors';
+import { deleteAppFile } from '@/lib/imageStore';
+import { recordProblem } from '@/lib/problemLog';
 import { colors } from '@/theme';
 import { navigationTheme } from '@/theme/navigation';
 
+installGlobalErrorHandling();
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 /** Shown by Expo Router if a screen throws during render. */
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => {
+    recordProblem(error, 'screen');
+  }, [error]);
   return (
     <View style={styles.fallback}>
       <ErrorState
         title="This screen hit a snag"
-        message={error.message || 'An unexpected error occurred.'}
+        message="Your trips are safe on this phone. Try again, and if it keeps happening, close the app and open it again."
         onRetry={() => void retry()}
       />
     </View>
@@ -90,6 +98,11 @@ export default function RootLayout() {
       .catch(() => undefined)
       .finally(() => setDatabaseSettled(true));
   }, [partition]);
+
+  // A deleted account's data still on this phone (the app was closed half-way) is removed now.
+  useEffect(() => {
+    if (databaseSettled) finishPendingErases(deleteAppFile).catch((e: unknown) => recordProblem(e, 'background', { show: false }));
+  }, [databaseSettled]);
 
   const fontsReady = fontsLoaded || Boolean(fontError);
   const ready = fontsReady && databaseSettled && partition !== null;
@@ -146,6 +159,7 @@ export default function RootLayout() {
             <Stack.Screen name="templates/[templateId]/edit" options={{ presentation: 'modal' }} />
             <Stack.Screen name="templates/[templateId]/sections" />
             <Stack.Screen name="templates/[templateId]/tasks/[taskId]" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="privacy" />
             <Stack.Screen name="auth/sign-in" options={{ presentation: 'modal' }} />
             <Stack.Screen name="auth/callback" options={{ animation: 'fade' }} />
             <Stack.Protected guard={signedIn}>
@@ -157,6 +171,7 @@ export default function RootLayout() {
           <SharedTripsWatcher key={`shared-${partition}`} />
           <SyncWatcher key={`sync-${partition}`} />
           <ShareIntakeWatcher />
+          <ProblemBanner />
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

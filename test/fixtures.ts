@@ -1,3 +1,4 @@
+import { storedFiles } from '@/db/files';
 import { migrate } from '@/db/migrate';
 import { migrations } from '@/db/migrations';
 import { serializeTransactions } from '@/db/serialize';
@@ -61,6 +62,7 @@ export async function setupRepositories(db: TestDatabase = openTestDatabase(), c
     /** The serialized connection the repositories use (as in the app). */
     database: shared,
     deps,
+    storedFiles: () => storedFiles(shared),
     trips: createTripRepository(shared, deps),
     checklists: createChecklistRepository(shared, deps),
     templates: createTemplateRepository(shared, deps),
