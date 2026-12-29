@@ -1,5 +1,6 @@
 import { buildInviteLinks, invitePathFor, inviteHost, inviteMessage, parseInviteToken } from '../inviteLinks';
 import { redirectSystemPath } from '@/app/+native-intent';
+import { createPendingInvite, PENDING_INVITE_TTL_MS } from '../pendingInvite';
 
 const token = 'Zq3_xY-90abcdefGHIJklmn';
 
@@ -51,8 +52,6 @@ describe('invitation links', () => {
     expect(redirectSystemPath({ path: '/join', initial: false })).toBe('/join');
   });
 });
-
-import { createPendingInvite, PENDING_INVITE_TTL_MS } from '../pendingInvite';
 
 describe('invitations through the whole flow', () => {
   it('routes the same way on a cold start (initial link) and a warm start (link while open)', () => {

@@ -650,7 +650,7 @@ await run('Packing categories test', async () => {
   await byId(page, 'section-group-delete-Tickets and bookings').click();
   await byId(page, 'section-group-delete-sheet').waitFor();
   check(/It has 1 task/.test(await text(page, 'section-group-delete-sheet')), 'deleting a group with tasks says how many and asks where they go');
-  await byId(page, 'sheet-action-none').click();
+  await byId(page, 'section-group-delete-sheet').getByTestId('sheet-action-none').click();
   await waitFor(async () => (await byId(page, 'section-group-block-Tickets and bookings').count()) === 0);
   check(/Passport copy/.test(await text(page, 'section-screen-documents')), 'its task is kept, ungrouped');
   const before4 = dialogs.length;
