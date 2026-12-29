@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { eraseAccountData, markAccountForErase } from '@/db/client';
 import { useAuthStore } from '@/features/auth/authStore';
 import { getSupabase } from '@/features/auth/supabase';
+import { showMessage } from '@/lib/confirm';
 import { isNetworkError, OFFLINE_MESSAGE } from '@/lib/errors';
 import { deleteAppFile } from '@/lib/imageStore';
 
@@ -72,7 +73,14 @@ export const useAccountDeletion = create<AccountDeletionState>()((set, get) => (
         () => true,
         () => false, // Finished the next time the app starts.
       );
-      useAuthStore.setState({ notice: erased ? 'accountDeleted' : 'accountDeletedCleanupLater' });
+      // Replaces the sign-out note, which says the trips are still here.
+      useAuthStore.getState().clearMessages();
+      showMessage(
+        'Account deleted',
+        erased
+          ? 'Your account, its backup and its trips on this phone are gone. You can keep using Trip Prep as a guest.'
+          : 'Your account and its backup are gone. Its trips on this phone will be removed the next time you open Trip Prep.',
+      );
     } finally {
       set({ deleting: false });
     }

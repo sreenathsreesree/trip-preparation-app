@@ -84,6 +84,12 @@ await run('Journal test', async () => {
   check((await text(page, 'journal-invalid')).includes('title or a few words'), 'an empty entry is not saved');
 
   setStep('leaving with unsaved words asks first');
+  await byId(page, 'journal-date').click();
+  await byId(page, 'journal-date-sheet').waitFor();
+  await page.waitForTimeout(400);
+  await shot(page, 'journal-00-date-picker');
+  await byId(page, 'journal-date-sheet').getByText('Cancel').click();
+  await byId(page, 'journal-date-sheet').waitFor({ state: 'hidden' });
   await pickDate(page, 'journal-date', iso(day(12)));
   await byId(page, 'journal-title').fill('Half-written');
   dismissNext();

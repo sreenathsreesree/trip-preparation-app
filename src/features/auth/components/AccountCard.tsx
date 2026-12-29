@@ -18,16 +18,6 @@ const NOTICES: Record<Exclude<AuthNotice, 'cancelled'>, { tone: 'info' | 'warnin
     title: 'Signed out',
     message: 'Your trips, checklists and inventory are still on this device.',
   },
-  accountDeleted: {
-    tone: 'success',
-    title: 'Account deleted',
-    message: 'Your account, its backup and its trips on this phone are gone. You can keep using Trip Prep as a guest.',
-  },
-  accountDeletedCleanupLater: {
-    tone: 'warning',
-    title: 'Account deleted',
-    message: 'Your account and its backup are gone. Its trips on this phone will be removed the next time you open Trip Prep.',
-  },
   signedOutOffline: {
     tone: 'info',
     title: 'Signed out on this device',

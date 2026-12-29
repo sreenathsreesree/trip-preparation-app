@@ -1,6 +1,7 @@
 import { accountDeletionAvailability, requestAccountDeletion, useAccountDeletion } from '../accountDeletion';
 import { eraseAccountData, markAccountForErase } from '@/db/client';
 import { useAuthStore } from '@/features/auth/authStore';
+import { showMessage } from '@/lib/confirm';
 
 const mockRpc = jest.fn();
 const mockOrder: string[] = [];
@@ -8,6 +9,7 @@ jest.mock('@/db/client', () => ({
   markAccountForErase: jest.fn(async () => void mockOrder.push('mark')),
   eraseAccountData: jest.fn(async () => void mockOrder.push('erase')),
 }));
+jest.mock('@/lib/confirm', () => ({ showMessage: jest.fn() }));
 jest.mock('@/features/auth/supabase', () => ({ getSupabase: () => ({ rpc: mockRpc }), isCloudConfigured: () => true, getAuthStorage: jest.fn() }));
 
 const user = { id: 'user-1', email: 'a@example.com', name: 'Asha', avatarUrl: null };
@@ -16,6 +18,7 @@ beforeEach(() => {
   mockRpc.mockReset();
   mockOrder.length = 0;
   jest.mocked(eraseAccountData).mockClear();
+  jest.mocked(showMessage).mockClear();
   useAccountDeletion.setState({ deleting: false, error: null });
   useAuthStore.setState({
     status: 'signedIn',
@@ -51,7 +54,8 @@ describe('deleting the account', () => {
     expect(mockOrder).toEqual(['server', 'mark', 'sign out', 'erase']);
     expect(markAccountForErase).toHaveBeenCalledWith('user-1');
     expect(eraseAccountData).toHaveBeenCalledWith('user-1', expect.any(Function));
-    expect(useAuthStore.getState()).toMatchObject({ status: 'guest', notice: 'accountDeleted' });
+    expect(useAuthStore.getState()).toMatchObject({ status: 'guest', notice: null });
+    expect(showMessage).toHaveBeenCalledWith('Account deleted', expect.stringContaining('on this phone are gone'));
     expect(useAccountDeletion.getState()).toMatchObject({ deleting: false, error: null });
   });
 
@@ -70,7 +74,7 @@ describe('deleting the account', () => {
     mockRpc.mockResolvedValue({ error: null });
     jest.mocked(eraseAccountData).mockRejectedValueOnce(new Error('locked'));
     await useAccountDeletion.getState().deleteAccount();
-    expect(useAuthStore.getState().notice).toBe('accountDeletedCleanupLater');
+    expect(showMessage).toHaveBeenCalledWith('Account deleted', expect.stringContaining('next time you open'));
   });
 
   it('explains a cloud without the function', async () => {

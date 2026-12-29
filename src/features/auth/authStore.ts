@@ -19,7 +19,7 @@ import { getSupabase, isCloudConfigured } from './supabase';
 export type AuthStatus = 'initializing' | 'guest' | 'signedIn';
 
 /** One-off messages shown on the account surfaces. */
-export type AuthNotice = 'cancelled' | 'expired' | 'signedOut' | 'signedOutOffline' | 'accountDeleted' | 'accountDeletedCleanupLater';
+export type AuthNotice = 'cancelled' | 'expired' | 'signedOut' | 'signedOutOffline';
 
 interface AuthState {
   /** False when the build has no Supabase configuration: the app is guest-only. */
