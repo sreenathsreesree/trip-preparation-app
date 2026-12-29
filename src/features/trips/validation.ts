@@ -170,6 +170,11 @@ export function draftToTripInput(draft: TripDraft, options: ValidationOptions): 
 }
 
 /** Prefills the form from a saved trip; row keys are the saved ids. */
+/** What the user entered, without row keys, to tell whether a draft was changed. */
+export function draftFingerprint(draft: TripDraft): string {
+  return JSON.stringify([draft.name.trim(), draft.startDate, draft.endDate, draft.transportMode, draft.category, draft.travellers.map((t) => [t.name.trim(), t.kind])]);
+}
+
 export function tripToDraft(trip: Trip): TripDraft {
   return {
     name: trip.name,

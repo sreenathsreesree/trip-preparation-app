@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { AppText, Button, TextField } from "@/components/ui";
+import { AppText, DateField, Notice } from "@/components/ui";
 import { getRepositories } from "@/db/repositories";
 import { toErrorMessage } from "@/lib/errors";
 import { spacing } from "@/theme";
@@ -9,24 +9,18 @@ import { spacing } from "@/theme";
 import { contextLocation } from "../../places/discovery";
 import { dateOfDay } from "../../planner/dayPlanRepository";
 import type { DetailContext } from "../../planner/detail/shared";
+import { useTrip } from "../../trips/hooks";
 import { WeatherCard } from "./WeatherCard";
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
-
 /** Destination weather (its own location, or the nearest place above it with one) and its planned day. */
-export function DestinationWeather({
-  ctx,
-  tripStart = null,
-}: {
-  ctx: DetailContext;
-  tripStart?: string | null;
-}) {
+export function DestinationWeather({ ctx }: { ctx: DetailContext }) {
+  // A place can be planned by day number (“Day 2”): the trip's start turns that into a date.
+  const tripStart = useTrip(ctx.tripId).trip?.startDate ?? null;
   const located = contextLocation(ctx.plan.nodes, ctx.node.id);
   const [planned, setPlanned] = useState<{
     date: string | null;
     dayNumber: number | null;
   } | null>(null);
-  const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
@@ -51,20 +45,13 @@ export function DestinationWeather({
     (planned?.dayNumber && tripStart
       ? dateOfDay(tripStart, planned.dayNumber)
       : null);
-  const value = draft ?? plannedDate ?? "";
 
-  const save = async () => {
-    const date = value.trim();
-    if (date && !DATE.test(date)) {
-      setError("Use the format YYYY-MM-DD.");
-      return;
-    }
+  const save = async (date: string) => {
     setError(null);
     try {
       const { dayPlan } = await getRepositories();
       await dayPlan.set(ctx.tripId, ctx.node.id, { date: date || null });
       setPlanned({ date: date || null, dayNumber: null });
-      setDraft(null);
     } catch (e) {
       setError(toErrorMessage(e, "Could not save the day."));
     }
@@ -80,32 +67,20 @@ export function DestinationWeather({
         name={ctx.node.name}
         plannedDate={plannedDate}
       />
-      <View style={styles.row}>
-        <View style={styles.flex}>
-          <TextField
-            label="Planned day (YYYY-MM-DD)"
-            value={value}
-            onChangeText={setDraft}
-            placeholder="e.g. 2026-11-21"
-            error={error ?? undefined}
-            testID="detail-planned-day"
-          />
-        </View>
-        {draft !== null ? (
-          <Button
-            label="Save"
-            size="sm"
-            onPress={() => void save()}
-            testID="detail-planned-day-save"
-          />
-        ) : null}
-      </View>
+      <DateField
+        label="Planned day"
+        value={plannedDate}
+        onChange={(date) => void save(date)}
+        clearable
+        openAt={tripStart ?? undefined}
+        helper="The day you plan to be here"
+        testID="detail-planned-day"
+      />
+      {error ? <Notice tone="danger" title={error} /> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   group: { gap: spacing.md },
-  row: { flexDirection: "row", alignItems: "flex-end", gap: spacing.sm },
-  flex: { flex: 1 },
 });

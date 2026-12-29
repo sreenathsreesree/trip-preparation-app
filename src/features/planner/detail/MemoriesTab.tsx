@@ -2,8 +2,9 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Collapsible, IconButton, Notice, TextField } from '@/components/ui';
+import { AppText, Button, Collapsible, DateField, IconButton, Notice, TextField } from '@/components/ui';
 import { useAuthStore } from '@/features/auth/authStore';
+import { formatDate, localDateOf } from '@/lib/dates';
 import { toErrorMessage } from '@/lib/errors';
 import { deleteStoredImage, pickAndStoreImages } from '@/lib/imageStore';
 import { colors, radii, spacing } from '@/theme';
@@ -19,13 +20,13 @@ import { useDetailAction, type DetailContext } from './shared';
 export function MemoriesTab({ ctx }: { ctx: DetailContext }) {
   const memory = ctx.details?.memory ?? null;
   const { act, busy, error, setError } = useDetailAction(ctx.tripId, ctx.node.id);
-  const [visitedOn, setVisitedOn] = useState(memory?.visitedOn ?? ctx.profile.visitedAt?.slice(0, 10) ?? '');
+  const [visitedOn, setVisitedOn] = useState(memory?.visitedOn ?? (ctx.profile.visitedAt ? localDateOf(ctx.profile.visitedAt) : ''));
   const [notes, setNotes] = useState(memory?.notes ?? '');
   const [moments, setMoments] = useState(memory?.moments ?? '');
   const [saved, setSaved] = useState(false);
   const rating = memory?.rating ?? null;
   const photos = memory?.photos ?? [];
-  const dirty = visitedOn.trim() !== (memory?.visitedOn ?? '') || notes.trim() !== (memory?.notes ?? '') || moments.trim() !== (memory?.moments ?? '');
+  const dirty = visitedOn !== (memory?.visitedOn ?? '') || notes.trim() !== (memory?.notes ?? '') || moments.trim() !== (memory?.moments ?? '');
 
   async function addPhoto() {
     try {
@@ -85,7 +86,7 @@ export function MemoriesTab({ ctx }: { ctx: DetailContext }) {
       <Collapsible
         title="Rating, visit & moments"
         icon="star-circle-outline"
-        summary={[stars, memory?.visitedOn ?? null].filter(Boolean).join(' · ')}
+        summary={[stars, memory?.visitedOn ? formatDate(memory.visitedOn, { withYear: true }) : null].filter(Boolean).join(' · ')}
         initiallyOpen={!memory}
         testID="detail-memory-editor"
       >
@@ -107,7 +108,7 @@ export function MemoriesTab({ ctx }: { ctx: DetailContext }) {
             ))}
           </View>
         </View>
-        <TextField label="Visited on" placeholder="YYYY-MM-DD" value={visitedOn} onChangeText={setVisitedOn} maxLength={10} testID="detail-memory-date" />
+        <DateField label="Visited on" value={visitedOn} onChange={setVisitedOn} clearable testID="detail-memory-date" />
         <TextField label="How it was" value={notes} onChangeText={setNotes} maxLength={COMPANION_LIMITS.textMax} multiline testID="detail-memory-notes" />
         <TextField label="Favourite moments" value={moments} onChangeText={setMoments} maxLength={COMPANION_LIMITS.textMax} multiline testID="detail-memory-moments" />
         {dirty ? (
@@ -115,7 +116,7 @@ export function MemoriesTab({ ctx }: { ctx: DetailContext }) {
             label="Save memory"
             icon="content-save-outline"
             loading={busy}
-            onPress={() => void act((c) => c.saveMemory(ctx.node.id, { visitedOn: visitedOn.trim() || null, notes, moments })).then(setSaved)}
+            onPress={() => void act((c) => c.saveMemory(ctx.node.id, { visitedOn: visitedOn || null, notes, moments })).then(setSaved)}
             testID="detail-memory-save"
           />
         ) : null}

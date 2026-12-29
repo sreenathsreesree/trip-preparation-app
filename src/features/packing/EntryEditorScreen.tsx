@@ -19,6 +19,7 @@ import {
 import { confirmAction } from '@/lib/confirm';
 import { toErrorMessage } from '@/lib/errors';
 import { successFeedback } from '@/lib/haptics';
+import { useChanged, useUnsavedChanges } from '@/lib/useUnsavedChanges';
 import { spacing } from '@/theme';
 
 import { useCategoryMaps, useEnsureInventoryLoaded } from '../inventory/hooks';
@@ -66,6 +67,8 @@ function Form({ trip, entry }: { trip: TripSummary; entry: PackingEntry }) {
   const patch = (value: Partial<EntryPatch>) => setDraft((current) => ({ ...current, ...value }));
   const nameError = draft.name.trim() ? undefined : 'Give the item a name.';
 
+  const leave = useUnsavedChanges(useChanged({ draft, priority }));
+
   async function save() {
     if (nameError) return;
     setSaving(true);
@@ -74,6 +77,7 @@ function Form({ trip, entry }: { trip: TripSummary; entry: PackingEntry }) {
       await usePackingStore.getState().updateEntry(trip.id, entry.id, { ...draft, name: draft.name.trim() });
       if (priority !== null && priority !== extras.priorities[entry.id]) await useUnifiedPackingStore.getState().setPriority(trip.id, entry.id, priority);
       successFeedback();
+      leave();
       goBackOrHome();
     } catch (err) {
       setError(toErrorMessage(err, 'Could not save.'));
@@ -94,6 +98,7 @@ function Form({ trip, entry }: { trip: TripSummary; entry: PackingEntry }) {
     setSaving(true);
     try {
       await usePackingStore.getState().removeEntry(trip.id, entry.id);
+      leave();
       goBackOrHome();
     } catch (err) {
       setError(toErrorMessage(err, 'Could not remove it.'));

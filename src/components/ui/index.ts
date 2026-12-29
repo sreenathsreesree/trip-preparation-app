@@ -4,6 +4,7 @@ export { Button } from './Button';
 export type { ButtonProps, ButtonVariant } from './Button';
 export { Card } from './Card';
 export type { CardProps, CardVariant } from './Card';
+export { DateField } from './DateField';
 export { DateRangeCalendar } from './DateRangeCalendar';
 export { Icon } from './Icon';
 export { IconButton } from './IconButton';

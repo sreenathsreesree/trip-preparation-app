@@ -8,6 +8,8 @@ import { ActionSheet, AppText, Button, Card, Icon, LoadingState, Notice, Tag, ty
 import { useAuthStore } from '@/features/auth/authStore';
 import { isCloudConfigured } from '@/features/auth/supabase';
 import { confirmAction } from '@/lib/confirm';
+import { formatDate, localDateOf } from '@/lib/dates';
+import { countOf } from '@/lib/text';
 import { colors, spacing } from '@/theme';
 
 import { useTrip } from '../trips/hooks';
@@ -142,7 +144,7 @@ function Invites({ trip }: { trip: TripSummary }) {
         <View key={i.id} style={styles.member}>
           <Icon name="link-variant" size={18} color={colors.textMuted} />
           <AppText variant="caption" tone="textSecondary" style={styles.flex}>
-            {ROLE_LABEL[i.role]} link · used {i.uses} of {i.maxUses} · until {i.expiresAt.slice(0, 10)}
+            {ROLE_LABEL[i.role]} link · used {i.uses} of {i.maxUses} · until {formatDate(localDateOf(i.expiresAt), { withYear: true })}
           </AppText>
           <Button label="Cancel" variant="ghost" size="sm" onPress={() => void useSharingStore.getState().revokeInvite(trip.id, i.id)} />
         </View>
@@ -221,7 +223,7 @@ function ShareTrip({ trip }: { trip: TripSummary }) {
       <View style={styles.inline}>
         <Tag label={`You: ${ROLE_LABEL[space.role]}`} icon="account-check-outline" color={colors.accent} />
         <AppText variant="caption" tone="textMuted" style={styles.flex} testID="share-status">
-          {sharing.syncing ? 'Syncing…' : sharing.waiting > 0 ? `${sharing.waiting} change(s) waiting to send` : space.lastSyncedAt ? `Up to date · ${space.lastSyncedAt.slice(11, 16)}` : 'Not synced yet'}
+          {sharing.syncing ? 'Syncing…' : sharing.waiting > 0 ? `${countOf(sharing.waiting, 'change')} waiting to send` : space.lastSyncedAt ? `Up to date · ${new Date(space.lastSyncedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}` : 'Not synced yet'}
         </AppText>
         <Button label="Sync" variant="ghost" size="sm" onPress={() => void store.sync(trip.id)} testID="share-sync" />
       </View>

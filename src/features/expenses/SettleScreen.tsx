@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
-import { AppText, Button, LoadingState, Notice, OptionTile, TextField } from '@/components/ui';
+import { AppText, Button, DateField, LoadingState, Notice, OptionTile, TextField } from '@/components/ui';
 import { toErrorMessage } from '@/lib/errors';
 import { successFeedback } from '@/lib/haptics';
 import { spacing } from '@/theme';
@@ -60,7 +60,7 @@ export function SettleScreen({ tripId, from, to, amount, currency }: { tripId: s
     if (!fromId || !toId) return setError('Choose who paid and who received it.');
     setSaving(true);
     try {
-      await useExpenseStore.getState().addSettlement(tripId as string, { fromId, toId, amountMinor: parsed.minor, currency: cur, settledOn: date.trim(), note });
+      await useExpenseStore.getState().addSettlement(tripId as string, { fromId, toId, amountMinor: parsed.minor, currency: cur, settledOn: date, note });
       successFeedback();
       router.back();
     } catch (e) {
@@ -84,7 +84,7 @@ export function SettleScreen({ tripId, from, to, amount, currency }: { tripId: s
           <TextField label="Currency" value={cur} onChangeText={(v) => setCur(v.toUpperCase().slice(0, 3))} autoCapitalize="characters" maxLength={3} />
         </View>
       </View>
-      <TextField label="Date" value={date} onChangeText={setDate} maxLength={10} placeholder="YYYY-MM-DD" />
+      <DateField label="Date" value={date} onChange={setDate} testID="calc-settle-date" />
       <TextField label="Note (optional)" placeholder="e.g. UPI" value={note} onChangeText={setNote} maxLength={200} />
       {error ? <Notice tone="danger" title={error} testID="calc-settle-error" /> : null}
       {!ws.groupReadOnly ? <Button label="Save payment" icon="cash-check" loading={saving} onPress={() => void save()} fullWidth testID="calc-settle-save" /> : null}

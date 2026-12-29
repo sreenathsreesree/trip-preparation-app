@@ -4,6 +4,8 @@ interface ConfirmOptions {
   title: string;
   message: string;
   confirmLabel: string;
+  /** Defaults to "Cancel". */
+  cancelLabel?: string;
   destructive?: boolean;
 }
 
@@ -15,6 +17,7 @@ export function confirmAction({
   title,
   message,
   confirmLabel,
+  cancelLabel = 'Cancel',
   destructive = false,
 }: ConfirmOptions): Promise<boolean> {
   if (Platform.OS === 'web') {
@@ -27,7 +30,7 @@ export function confirmAction({
       title,
       message,
       [
-        { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
+        { text: cancelLabel, style: 'cancel', onPress: () => resolve(false) },
         {
           text: confirmLabel,
           style: destructive ? 'destructive' : 'default',
@@ -37,4 +40,13 @@ export function confirmAction({
       { cancelable: true, onDismiss: () => resolve(false) },
     );
   });
+}
+
+/** A plain message with one button, for failures that have no place of their own on screen. */
+export function showMessage(title: string, message: string): void {
+  if (Platform.OS === 'web') {
+    (globalThis as { alert?: (text: string) => void }).alert?.(`${title}\n\n${message}`);
+    return;
+  }
+  Alert.alert(title, message, [{ text: 'OK' }]);
 }

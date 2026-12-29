@@ -24,6 +24,8 @@ import { getRepositories } from '@/db/repositories';
 import { confirmAction } from '@/lib/confirm';
 import { toErrorMessage } from '@/lib/errors';
 import { successFeedback } from '@/lib/haptics';
+import { useChanged, useUnsavedChanges } from '@/lib/useUnsavedChanges';
+import { usePickedPhotos } from './usePickedPhotos';
 import { colors, radii, spacing } from '@/theme';
 
 import { ImagePickerField } from './components/ImagePickerField';
@@ -295,6 +297,8 @@ function CategoryForm({ category, parent }: { category?: InventoryCategory; pare
   const isSub = Boolean(input.parentId);
   const itemCount = category ? items.filter((i) => i.categoryId === category.id || i.subcategoryId === category.id).length : 0;
   const isProtected = category ? isProtectedCategory(category) : false;
+  const photos = usePickedPhotos();
+  const leave = useUnsavedChanges(useChanged(input), () => photos.release());
 
   async function save() {
     setRevealed(true);
@@ -305,7 +309,9 @@ function CategoryForm({ category, parent }: { category?: InventoryCategory; pare
       const store = useInventoryStore.getState();
       if (category) await store.updateCategory(category.id, input);
       else await store.createCategory(input);
+      photos.release(input.coverImageUri);
       successFeedback();
+      leave();
       goBackOrHome();
     } catch (err) {
       setError(toErrorMessage(err, 'Could not save the category.'));
@@ -353,6 +359,7 @@ function CategoryForm({ category, parent }: { category?: InventoryCategory; pare
     setChoosingTarget(false);
     try {
       await useUnifiedPackingStore.getState().deleteCategoryMoving(null, category.id, moveTo);
+      leave();
       router.back();
     } catch (err) {
       setError(toErrorMessage(err, 'Could not delete the category.'));
@@ -454,7 +461,10 @@ function CategoryForm({ category, parent }: { category?: InventoryCategory; pare
               ? { uri: input.coverImageUri, source: input.coverImageUri.startsWith('library:') ? 'library' : 'photo' }
               : null
           }
-          onChange={(image) => patch({ coverImageUri: image?.uri ?? null })}
+          onChange={(image) => {
+            if (image?.source === 'photo') photos.add(image.uri);
+            patch({ coverImageUri: image?.uri ?? null });
+          }}
           fallbackIcon={input.icon}
           fallbackColor={input.color}
         />

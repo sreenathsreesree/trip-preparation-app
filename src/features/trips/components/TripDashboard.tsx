@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Screen } from '@/components/layout/Screen';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { Collapsible, EmptyState, ErrorState, IconButton, LoadingState, Notice } from '@/components/ui';
-import { formatDate } from '@/lib/dates';
+import { formatDate, localDateOf } from '@/lib/dates';
 import { toErrorMessage } from '@/lib/errors';
 
 import { PlanSummaryCard } from '../../planner/components/PlanSummaryCard';
@@ -44,7 +44,7 @@ function LifecycleNotice({ trip, today }: { trip: TripSummary; today: string }) 
       <Notice
         tone="success"
         icon="flag-checkered"
-        title={`Completed on ${formatDate(trip.completedAt.slice(0, 10), { withYear: true })}`}
+        title={`Completed on ${formatDate(localDateOf(trip.completedAt), { withYear: true })}`}
         action={{ label: 'Reopen trip', icon: 'restore', onPress: act(() => store().setCompleted(trip.id, false)) }}
         testID="completed-notice"
       />

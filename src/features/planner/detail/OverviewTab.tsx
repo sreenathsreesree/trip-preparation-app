@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Card, Collapsible, Icon, IconButton, Notice, OptionTile, TextField, ToggleRow } from '@/components/ui';
+import { AppText, Button, Card, Collapsible, DateField, Icon, IconButton, Notice, OptionTile, TextField, ToggleRow } from '@/components/ui';
+import { formatDate, localDateOf, todayISO } from '@/lib/dates';
 import { toErrorMessage } from '@/lib/errors';
 import { successFeedback } from '@/lib/haptics';
+import { openLink } from '@/lib/openLink';
 import { colors, spacing } from '@/theme';
 
 import {
@@ -22,7 +24,6 @@ import { usePlannerStore } from '../plannerStore';
 import { DestinationWeather } from '../../weather/components/DestinationWeather';
 import { useDetailAction, type DetailContext } from './shared';
 
-const today = () => new Date().toISOString().slice(0, 10);
 
 /** Name and the user's own notes (kept from the old place page; same test IDs). */
 function NameForm({ ctx }: { ctx: DetailContext }) {
@@ -167,7 +168,7 @@ function AlertCard({ alert, ctx }: { alert: NodeAlert; ctx: DetailContext }) {
   const meta = ALERT_KIND_META[alert.kind];
   const age = alertAgeDays(alert, new Date());
   const stale = age > ALERT_STALE_DAYS;
-  const checked = (alert.observedAt ?? alert.createdAt).slice(0, 10);
+  const checked = localDateOf(alert.observedAt ?? alert.createdAt);
   return (
     <Card padding="md" testID={`detail-alert-${alert.title}`}>
       <View style={styles.alert}>
@@ -183,11 +184,11 @@ function AlertCard({ alert, ctx }: { alert: NodeAlert; ctx: DetailContext }) {
       </View>
       {alert.body ? <AppText variant="body">{alert.body}</AppText> : null}
       <AppText variant="caption" tone={stale ? 'warning' : 'textMuted'}>
-        Source: {alert.source} · checked {checked}
+        Source: {alert.source} · checked {formatDate(checked, { withYear: true })}
         {stale ? ' · may be out of date, check again' : ''}
       </AppText>
       {alert.sourceUrl ? (
-        <Button label="Open source" icon="open-in-new" variant="ghost" size="sm" onPress={() => void Linking.openURL(alert.sourceUrl as string)} style={styles.left} />
+        <Button label="Open source" icon="open-in-new" variant="ghost" size="sm" onPress={() => void openLink(alert.sourceUrl as string)} style={styles.left} />
       ) : null}
       </View>
     </Card>
@@ -201,7 +202,7 @@ function AlertForm({ ctx, onDone }: { ctx: DetailContext; onDone: () => void }) 
   const [body, setBody] = useState('');
   const [source, setSource] = useState('');
   const [sourceUrl, setSourceUrl] = useState('');
-  const [observedAt, setObservedAt] = useState(today());
+  const [observedAt, setObservedAt] = useState(todayISO());
   const [confirmed, setConfirmed] = useState(false);
   return (
     <View style={styles.group} testID="detail-alert-form">
@@ -214,7 +215,7 @@ function AlertForm({ ctx, onDone }: { ctx: DetailContext; onDone: () => void }) 
       <TextField label="Details (optional)" value={body} onChangeText={setBody} maxLength={COMPANION_LIMITS.textMax} multiline />
       <TextField label="Source" placeholder="e.g. District collector notice" value={source} onChangeText={setSource} maxLength={COMPANION_LIMITS.shortMax} testID="detail-alert-source" />
       <TextField label="Source link (optional)" placeholder="https://" value={sourceUrl} onChangeText={setSourceUrl} autoCapitalize="none" autoCorrect={false} />
-      <TextField label="Checked on" placeholder="YYYY-MM-DD" value={observedAt} onChangeText={setObservedAt} maxLength={10} testID="detail-alert-date" />
+      <DateField label="Checked on" value={observedAt} onChange={setObservedAt} testID="detail-alert-date" />
       <ToggleRow label="Confirmed by an official source" value={confirmed} onChange={setConfirmed} />
       <View style={styles.inline}>
         <Button
@@ -224,7 +225,7 @@ function AlertForm({ ctx, onDone }: { ctx: DetailContext; onDone: () => void }) 
           loading={busy}
           disabled={!title.trim() || !source.trim()}
           onPress={() =>
-            void act((c) => c.addAlert(ctx.node.id, { kind, title, body, source, sourceUrl, confirmed, observedAt: observedAt.trim() || null })).then(
+            void act((c) => c.addAlert(ctx.node.id, { kind, title, body, source, sourceUrl, confirmed, observedAt: observedAt || null })).then(
               (ok) => ok && onDone(),
             )
           }

@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Icon } from '@/components/ui';
 import { useAuthStore } from '@/features/auth/authStore';
+import { countOf } from '@/lib/text';
 import { colors, spacing } from '@/theme';
 
 import { driveConnection, isDriveConfigured } from '../drive/driveAuth';
@@ -47,13 +48,13 @@ export function PhotoUploadStatus({ tripId }: { tripId: string }) {
     : paused === 'auth'
       ? 'Google Drive connection expired — reconnect in the journal to continue uploading.'
       : paused === 'offline'
-        ? `Waiting for internet · ${counts.pending} photo(s) will upload when you’re back online.`
+        ? `Waiting for internet · ${countOf(counts.pending, 'photo')} will upload when you’re back online.`
       : paused
         ? 'Uploads are paused: Google Drive isn’t available.'
         : running || counts.pending > 0
           ? `Uploading to your Google Drive · ${counts.pending} waiting`
           : counts.failed > 0
-            ? `${counts.failed} photo(s) didn’t upload.`
+            ? `${countOf(counts.failed, 'photo')} didn’t upload.`
             : 'Photos are saved in your Google Drive.';
   return (
     <View style={styles.row} testID="photo-upload-status">

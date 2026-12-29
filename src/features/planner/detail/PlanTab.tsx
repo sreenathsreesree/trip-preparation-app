@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Card, Icon, IconButton, Notice, OptionTile, TextField } from '@/components/ui';
+import { formatDate, todayISO } from '@/lib/dates';
 import { colors, spacing } from '@/theme';
 
 import { formatDistance } from '../../places/discovery';
@@ -79,7 +80,7 @@ function SunCard({ ctx, startDate }: { ctx: DetailContext; startDate: string | n
       </AppText>
     );
   }
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = todayISO();
   const useTrip = startDate !== null && startDate >= todayIso;
   const day = new Date(`${useTrip ? startDate : todayIso}T12:00:00`);
   const sun = sunTimes(day, location);
@@ -87,7 +88,7 @@ function SunCard({ ctx, startDate }: { ctx: DetailContext; startDate: string | n
   return (
     <View style={styles.group} testID="detail-sun">
       <AppText variant="caption" tone="textMuted">
-        {useTrip ? `On your first trip day (${startDate})` : 'Today'} · your phone’s time ({utcOffset(day)})
+        {useTrip ? `On your first trip day (${formatDate(startDate, { withYear: true })})` : 'Today'} · your phone’s time ({utcOffset(day)})
       </AppText>
       {sun.kind === 'normal' ? (
         <View style={styles.sunRow}>

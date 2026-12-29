@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Card, Icon, Notice } from '@/components/ui';
 import { useAuthStore } from '@/features/auth/authStore';
+import { countOf } from '@/lib/text';
 import { colors, spacing } from '@/theme';
 
 import { useSyncStore } from './syncStore';
@@ -21,8 +22,8 @@ export function BackupCard() {
         <View style={styles.group}>
           <AppText variant="title">Back up this phone’s trips?</AppText>
           <AppText variant="body" tone="textSecondary">
-            This phone has {d?.trips ?? 0} trip(s){d?.journalEntries ? `, ${d.journalEntries} journal entries` : ''}
-            {d?.expenses ? `, ${d.expenses} expenses` : ''}. Keep them in {email} so they are safe and appear on your other phones. Nothing on this phone is
+            This phone has {countOf(d?.trips ?? 0, 'trip')}{d?.journalEntries ? `, ${countOf(d.journalEntries, 'journal entry', 'journal entries')}` : ''}
+            {d?.expenses ? `, ${countOf(d.expenses, 'expense')}` : ''}. Keep them in {email} so they are safe and appear on your other phones. Nothing on this phone is
             changed or removed; anything already in your account is added alongside.
           </AppText>
           <Button label="Back up to my account" icon="cloud-upload-outline" onPress={() => void s.adoptDeviceData()} testID="backup-adopt-yes" />
@@ -63,12 +64,12 @@ export function BackupCard() {
             : s.pending === 0
               ? `Everything is backed up · ${time(s.lastSyncAt)}`
               : s.pending
-                ? `${s.pending} change(s) waiting · last backup ${time(s.lastSyncAt)}`
+                ? `${countOf(s.pending, 'change')} waiting · last backup ${time(s.lastSyncAt)}`
                 : `Last backup ${time(s.lastSyncAt)}`}
         </AppText>
         {s.photosNotInDrive > 0 ? (
           <AppText variant="caption" tone="textMuted">
-            {s.photosNotInDrive} photo(s) are only on this phone. Connect Google Drive in a trip’s journal to include them.
+            {countOf(s.photosNotInDrive, 'photo')} {s.photosNotInDrive === 1 ? 'is' : 'are'} only on this phone. Connect Google Drive in a trip’s journal to include {s.photosNotInDrive === 1 ? 'it' : 'them'}.
           </AppText>
         ) : null}
         {unsupported > 0 ? (
@@ -79,7 +80,7 @@ export function BackupCard() {
         {s.conflicts > 0 ? (
           <View style={styles.group} testID="backup-conflicts">
             <AppText variant="bodyStrong" tone="warning">
-              {s.conflicts} record(s) were changed on this phone and another one. Nothing was overwritten. Choose which to keep:
+              {countOf(s.conflicts, 'record was', 'records were')} changed on this phone and another one. Nothing was overwritten. Choose which to keep:
             </AppText>
             <View style={styles.row}>
               <Button label="Keep this phone’s" size="sm" variant="secondary" onPress={() => void s.resolve('keep_device')} testID="backup-keep-device" />

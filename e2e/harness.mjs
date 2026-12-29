@@ -347,3 +347,20 @@ export async function expand(page, section) {
   await toggle.waitFor();
   if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
 }
+
+/** Chooses a date (YYYY-MM-DD) in a DateField's calendar sheet, stepping years and months as a person would. */
+export async function pickDate(page, fieldId, date) {
+  await byId(page, fieldId).click();
+  const sheet = byId(page, `${fieldId}-sheet`);
+  await sheet.waitFor();
+  const months = (d) => Number(d.slice(0, 4)) * 12 + Number(d.slice(5, 7));
+  for (let i = 0; i < 60; i++) {
+    const shown = (await sheet.locator('[data-testid^="calendar-day-"]').nth(10).getAttribute('data-testid')).slice('calendar-day-'.length);
+    const diff = months(date) - months(shown);
+    if (diff === 0) break;
+    const step = Math.abs(diff) >= 12 ? 'year' : 'month';
+    await byId(page, `${fieldId}-calendar-${diff > 0 ? 'next' : 'prev'}-${step}`).click();
+  }
+  await sheet.getByTestId(`calendar-day-${date}`).click();
+  await sheet.waitFor({ state: 'hidden' });
+}

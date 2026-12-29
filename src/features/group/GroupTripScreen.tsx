@@ -4,11 +4,13 @@ import { StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
-import { AppText, Button, Card, EmptyState, IconButton, Notice, OptionTile, SegmentedControl, TextField } from '@/components/ui';
+import { AppText, Button, Card, DateField, EmptyState, IconButton, Notice, OptionTile, SegmentedControl, TextField } from '@/components/ui';
 import { getRepositories } from '@/db/repositories';
 import { useAuthStore } from '@/features/auth/authStore';
-import { formatDate } from '@/lib/dates';
+import { formatDate, localDateOf } from '@/lib/dates';
 import { toErrorMessage } from '@/lib/errors';
+import { openLink } from '@/lib/openLink';
+import { countOf } from '@/lib/text';
 import { colors, radii, spacing } from '@/theme';
 
 import { journeyLegs } from '../places/mapsLinks';
@@ -31,7 +33,6 @@ export const SHARED_DOC_TYPES = [
 ] as const;
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function ConflictBanner({ item, onResolve }: { item: GroupItem; onResolve: (c: 'mine' | 'theirs') => void }) {
   if (!item.conflict) return null;
@@ -147,7 +148,7 @@ export function GroupTripScreen({ tripId }: { tripId: string }) {
       {!canEdit ? <Notice tone="info" title="View only" message="Viewers can read the Group Trip and set whether they are ready." testID="group-viewer" /> : null}
       {pendingCount > 0 ? (
         <AppText variant="caption" tone="textMuted" testID="group-pending">
-          {pendingCount} change(s) waiting to sync{sharing.error ? ` — ${sharing.error}` : ''}.
+          {countOf(pendingCount, 'change')} waiting to sync{sharing.error ? ` — ${sharing.error}` : ''}.
         </AppText>
       ) : null}
       {error ? <Notice tone="danger" title={error} testID="group-error" /> : null}
@@ -326,7 +327,7 @@ export function GroupTripScreen({ tripId }: { tripId: string }) {
                       .join(' · ')}
                   </AppText>
                   {str(item.data.link) ? (
-                    <AppText variant="caption" tone="info" onPress={() => void openMapsUrl(str(item.data.link))}>
+                    <AppText variant="caption" tone="info" accessibilityRole="link" onPress={() => void openLink(str(item.data.link))}>
                       {str(item.data.link)}
                     </AppText>
                   ) : null}
@@ -344,14 +345,14 @@ export function GroupTripScreen({ tripId }: { tripId: string }) {
                     <OptionTile key={t.value} layout="chip" icon="file-document-outline" label={t.label} selected={(draft.docType ?? 'hotel') === t.value} onPress={() => setDraft((d) => ({ ...d, docType: t.value }))} testID={`group-doc-type-${t.value}`} />
                   ))}
                 </View>
-                <TextField label="Date (YYYY-MM-DD, optional)" value={draft.docDate ?? ''} onChangeText={(v) => setDraft((d) => ({ ...d, docDate: v }))} testID="group-doc-date" />
+                <DateField label="Date (optional)" value={draft.docDate ?? ''} onChange={(v) => setDraft((d) => ({ ...d, docDate: v }))} clearable testID="group-doc-date" />
                 <TextField label="Reference / booking number" value={draft.docRef ?? ''} onChangeText={(v) => setDraft((d) => ({ ...d, docRef: v }))} maxLength={80} testID="group-doc-ref" />
                 <TextField label="Place" value={draft.docPlace ?? ''} onChangeText={(v) => setDraft((d) => ({ ...d, docPlace: v }))} maxLength={80} />
                 <TextField label="Link to the file (optional, e.g. a shared Drive link)" value={draft.docLink ?? ''} onChangeText={(v) => setDraft((d) => ({ ...d, docLink: v }))} maxLength={500} autoCapitalize="none" />
                 <Button
                   label="Share with the group"
                   size="sm"
-                  disabled={!draft.docTitle?.trim() || (!!draft.docDate && !DATE.test(draft.docDate))}
+                  disabled={!draft.docTitle?.trim()}
                   onPress={() => {
                     save('document', { title: draft.docTitle!.trim(), type: draft.docType ?? 'hotel', date: draft.docDate || null, reference: draft.docRef ?? '', place: draft.docPlace ?? '', link: draft.docLink ?? '', expiry: null });
                     setDraft((d) => ({ ...d, docTitle: '', docDate: '', docRef: '', docPlace: '', docLink: '' }));
@@ -377,7 +378,7 @@ export function GroupTripScreen({ tripId }: { tripId: string }) {
                   <AppText variant="bodyStrong">{str(item.data.title)}</AppText>
                   <AppText variant="body">{str(item.data.body)}</AppText>
                   <AppText variant="caption" tone="textMuted">
-                    {item.authorName || 'A member'} · {formatDate(item.updatedAt.slice(0, 10))}
+                    {item.authorName || 'A member'} · {formatDate(localDateOf(item.updatedAt))}
                     {item.pending ? ' · not synced yet' : ''}
                   </AppText>
                 </View>

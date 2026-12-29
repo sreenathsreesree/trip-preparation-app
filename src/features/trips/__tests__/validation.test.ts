@@ -1,5 +1,6 @@
 import { blankDraft } from '../tripDraftStore';
 import {
+  draftFingerprint,
   draftToTripInput,
   editMinStartDate,
   pickErrors,
@@ -134,5 +135,14 @@ describe('draftToTripInput / tripToDraft', () => {
       transportMode: 'bike',
       category: 'mountains',
     });
+  });
+});
+
+describe('draftFingerprint', () => {
+  it('ignores row keys and spaces around names, but notices real changes', () => {
+    const draft = { name: 'Goa', startDate: '2026-12-20', endDate: '2026-12-22', transportMode: 'car', category: 'beach', travellers: [{ key: 'a', name: 'Asha', kind: 'adult' }] } as never as Parameters<typeof draftFingerprint>[0];
+    expect(draftFingerprint({ ...draft, name: ' Goa ', travellers: [{ ...draft.travellers[0]!, key: 'b' }] })).toBe(draftFingerprint(draft));
+    expect(draftFingerprint({ ...draft, endDate: '2026-12-23' })).not.toBe(draftFingerprint(draft));
+    expect(draftFingerprint({ ...draft, travellers: [{ ...draft.travellers[0]!, name: 'Ben' }] })).not.toBe(draftFingerprint(draft));
   });
 });

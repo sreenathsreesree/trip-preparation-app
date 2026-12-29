@@ -5,9 +5,10 @@
 //   npx expo export --platform web --output-dir dist && npm run e2e:journal
 //   SCREENSHOT_DIR=/tmp/shots npm run e2e:journal
 
-import { BASE, byId, check, expand, iso, launch, run, setStep, shot, text, waitText } from './harness.mjs';
+import { BASE, byId, check, expand, iso, launch, pickDate, run, setStep, shot, text, waitText } from './harness.mjs';
 
 const now = new Date();
+const longDate = (d) => `${d.getDate()} ${d.toLocaleString('en', { month: 'long' })} ${d.getFullYear()}`;
 const day = (d) => new Date(now.getFullYear(), now.getMonth() + 1, d);
 // 1×1 PNG.
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
@@ -31,7 +32,7 @@ async function createTrip(page, name) {
 async function writeEntry(page, { date, title, body, mood, place, photo = false }) {
   await byId(page, 'journal-new').click();
   await byId(page, 'journal-editor').waitFor();
-  if (date) await byId(page, 'journal-date').fill(date);
+  if (date) await pickDate(page, 'journal-date', date);
   if (title) await byId(page, 'journal-title').fill(title);
   if (body) await byId(page, 'journal-body').fill(body);
   if (mood) await byId(page, `journal-mood-${mood}`).click();
@@ -47,7 +48,7 @@ async function writeEntry(page, { date, title, body, mood, place, photo = false 
 }
 
 await run('Journal test', async () => {
-  let { context, page, errors, dialogs } = await launch();
+  let { context, page, errors, dialogs, dismissNext } = await launch();
 
   setStep('trip with a destination and a memory');
   const trip = await createTrip(page, 'Kerala Journal');
@@ -59,7 +60,7 @@ await run('Journal test', async () => {
   await byId(page, 'plan-open-Munnar').click();
   await byId(page, 'detail-tab-memories').click();
   await expand(page, 'detail-memory-editor');
-  await byId(page, 'detail-memory-date').fill(iso(day(11)));
+  await pickDate(page, 'detail-memory-date', iso(day(11)));
   await byId(page, 'detail-memory-notes').fill('Clouds below us');
   await byId(page, 'detail-rate-5').click();
   await byId(page, 'detail-memory-save').click();
@@ -77,15 +78,22 @@ await run('Journal test', async () => {
   setStep('validation');
   await byId(page, 'journal-new').click();
   await byId(page, 'journal-editor').waitFor();
-  check((await byId(page, 'journal-date').inputValue()) === iso(day(10)), 'a new entry defaults to the first trip day before the trip');
+  check((await byId(page, 'journal-date').getAttribute('aria-label')).includes(longDate(day(10))), 'a new entry defaults to the first trip day before the trip');
   await byId(page, 'journal-save').click();
   await byId(page, 'journal-invalid').waitFor();
   check((await text(page, 'journal-invalid')).includes('title or a few words'), 'an empty entry is not saved');
-  await byId(page, 'journal-date').fill('2026-02-30');
-  await byId(page, 'journal-title').fill('Bad date');
-  await waitText(page, 'journal-invalid', (v) => v.includes('valid date'));
-  await page.goBack();
+
+  setStep('leaving with unsaved words asks first');
+  await pickDate(page, 'journal-date', iso(day(12)));
+  await byId(page, 'journal-title').fill('Half-written');
+  dismissNext();
+  await byId(page, 'journal-editor').getByLabel('Go back').first().click();
+  await page.waitForTimeout(300);
+  check(dialogs.at(-1)?.includes('Discard your changes?') && (await byId(page, 'journal-title').inputValue()) === 'Half-written', '“Keep editing” keeps the words');
+  const asked = dialogs.length;
+  await byId(page, 'journal-editor').getByLabel('Go back').first().click();
   await byId(page, 'journal-screen').waitFor();
+  check(dialogs.length === asked + 1 && (await byId(page, 'journal-entry-Half-written').count()) === 0, '“Discard” leaves without saving');
 
   setStep('write entries with mood, place and a photo');
   await writeEntry(page, { date: iso(day(10)), title: 'Arrival', body: 'Drove up the ghats in the rain.', mood: 'tired' });

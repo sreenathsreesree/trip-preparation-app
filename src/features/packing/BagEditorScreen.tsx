@@ -17,6 +17,7 @@ import {
 import { confirmAction } from '@/lib/confirm';
 import { toErrorMessage } from '@/lib/errors';
 import { successFeedback } from '@/lib/haptics';
+import { useChanged, useUnsavedChanges } from '@/lib/useUnsavedChanges';
 import { colors, radii, spacing } from '@/theme';
 
 import { useTrip } from '../trips/hooks';
@@ -44,6 +45,8 @@ function Form({ trip, bag }: { trip: TripSummary; bag: Luggage }) {
       return next;
     });
 
+  const leave = useUnsavedChanges(useChanged({ name, travellerId, contents: [...contents].sort() }));
+
   async function save() {
     if (nameError) return;
     setSaving(true);
@@ -51,6 +54,7 @@ function Form({ trip, bag }: { trip: TripSummary; bag: Luggage }) {
     try {
       await usePackingStore.getState().saveBag(trip.id, bag.id, { name, travellerId }, [...contents]);
       successFeedback();
+      leave();
       goBackOrHome();
     } catch (err) {
       setError(toErrorMessage(err, 'Could not save the bag.'));
@@ -67,6 +71,7 @@ function Form({ trip, bag }: { trip: TripSummary; bag: Luggage }) {
     setSaving(true);
     try {
       await usePackingStore.getState().removeLuggageMoving(trip.id, bag.id, moveTo);
+      leave();
       goBackOrHome();
     } catch (err) {
       setError(toErrorMessage(err, 'Could not delete the bag.'));

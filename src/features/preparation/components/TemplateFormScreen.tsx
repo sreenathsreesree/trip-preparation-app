@@ -7,6 +7,7 @@ import { Screen } from '@/components/layout/Screen';
 import { Button, EmptyState, LoadingState, Notice, TextField } from '@/components/ui';
 import { toErrorMessage } from '@/lib/errors';
 import { successFeedback } from '@/lib/haptics';
+import { useChanged, useUnsavedChanges } from '@/lib/useUnsavedChanges';
 import { spacing } from '@/theme';
 
 import { useTrip } from '../../trips/hooks';
@@ -42,6 +43,8 @@ function Form({
     fromTrip: { eyebrow: context ?? 'Trip', title: 'Save as template', cta: 'Save template' },
   }[mode.kind];
 
+  const leave = useUnsavedChanges(useChanged(input));
+
   async function save() {
     setRevealed(true);
     if (Object.keys(errors).length > 0) return;
@@ -52,6 +55,7 @@ function Form({
       if (mode.kind === 'edit' && mode.templateId) {
         saved = await store().update(mode.templateId, input);
         successFeedback();
+        leave();
         goBackOrHome();
         return;
       } else if (mode.kind === 'fromTrip' && mode.tripId) {
@@ -60,6 +64,7 @@ function Form({
         saved = await store().create(input);
       }
       successFeedback();
+      leave();
       router.replace({ pathname: '/templates/[templateId]', params: { templateId: saved.id } });
     } catch (err) {
       setError(toErrorMessage(err, 'Could not save the template.'));

@@ -19,6 +19,7 @@ import {
 import { confirmAction } from '@/lib/confirm';
 import { toErrorMessage } from '@/lib/errors';
 import { successFeedback } from '@/lib/haptics';
+import { useChanged, useUnsavedChanges } from '@/lib/useUnsavedChanges';
 import { spacing } from '@/theme';
 
 import { getRepositories } from '@/db/repositories';
@@ -116,6 +117,9 @@ function TaskForm({ owner, task }: { owner: ChecklistOwner; task: ChecklistTask 
     ? inventory.filter((i) => !i.archivedAt && i.name.toLowerCase().includes(itemQuery.trim().toLowerCase())).slice(0, 8)
     : [];
 
+  const changed = useChanged({ draft, sectionId, isDone });
+  const leave = useUnsavedChanges(changed || groupChoice !== (link?.groupId ?? null) || chosenItem !== (link?.inventoryItemId ?? null) || chosenQty !== (link?.quantity ?? 1));
+
   async function save() {
     setRevealed(true);
     if (Object.keys(errors).length > 0) return;
@@ -135,6 +139,7 @@ function TaskForm({ owner, task }: { owner: ChecklistOwner; task: ChecklistTask 
       if (isTrip && chosenItem && chosenQty !== (link?.quantity ?? 1)) await useSectionExtrasStore.getState().setQuantity(sectionId, task.id, chosenQty);
       if (isTrip && isDone !== task.isDone) await toggleTask(owner, task.id);
       successFeedback();
+      leave();
       goBackOrHome();
     } catch (err) {
       setError(toErrorMessage(err, 'Could not save the task.'));
@@ -152,6 +157,7 @@ function TaskForm({ owner, task }: { owner: ChecklistOwner; task: ChecklistTask 
     if (!confirmed) return;
     try {
       await deleteTask(owner, task.id);
+      leave();
       goBackOrHome();
     } catch (err) {
       setError(toErrorMessage(err, 'Could not delete the task.'));

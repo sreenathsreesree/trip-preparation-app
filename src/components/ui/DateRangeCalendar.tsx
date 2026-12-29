@@ -21,7 +21,11 @@ import { IconButton } from './IconButton';
 
 export interface DateRangeCalendarProps extends DateRange {
   /** Earliest selectable date (inclusive). */
-  minDate: ISODate;
+  minDate?: ISODate;
+  /** The month shown first when nothing is selected yet (defaults to `minDate`). */
+  openAt?: ISODate;
+  /** Picks one day instead of a range, with extra buttons to move by a year. */
+  single?: boolean;
   onChange: (range: DateRange) => void;
   weekStart?: WeekStart;
   testID?: string;
@@ -29,17 +33,20 @@ export interface DateRangeCalendarProps extends DateRange {
 
 /**
  * Pure React Native range picker so date selection looks and behaves the same
- * on iOS, Android and web (see `nextDateRange` for the tap rules).
+ * on iOS, Android and web (see `nextDateRange` for the tap rules). With `single`
+ * it picks one day (see `DateField`).
  */
 export function DateRangeCalendar({
   startDate,
   endDate,
-  minDate,
+  minDate = '1900-01-01',
+  openAt,
+  single = false,
   onChange,
   weekStart = 'monday',
   testID,
 }: DateRangeCalendarProps) {
-  const [visible, setVisible] = useState(() => getMonthOf(startDate ?? minDate));
+  const [visible, setVisible] = useState(() => getMonthOf(startDate ?? openAt ?? minDate));
   const weeks = useMemo(
     () => getMonthGrid(visible.year, visible.month, weekStart),
     [visible.year, visible.month, weekStart],
@@ -51,23 +58,46 @@ export function DateRangeCalendar({
   return (
     <View style={styles.container} testID={testID}>
       <View style={styles.header}>
+        {single ? (
+          <IconButton
+            icon="chevron-double-left"
+            accessibilityLabel="Previous year"
+            variant="plain"
+            size="sm"
+            testID={testID ? `${testID}-prev-year` : undefined}
+            onPress={() => setVisible(shiftMonth(visible.year, visible.month, -12))}
+          />
+        ) : null}
         <IconButton
           icon="chevron-left"
           accessibilityLabel="Previous month"
           variant="plain"
+          size={single ? 'sm' : undefined}
+          testID={testID ? `${testID}-prev-month` : undefined}
           disabled={!canGoBack}
           onPress={() => setVisible(shiftMonth(visible.year, visible.month, -1))}
         />
-        <AppText variant="title" accessibilityRole="header" accessibilityLiveRegion="polite">
+        <AppText variant="title" align="center" accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.month}>
           {formatMonthYear(visible.year, visible.month)}
         </AppText>
         <IconButton
           icon="chevron-right"
           accessibilityLabel="Next month"
           variant="plain"
+          size={single ? 'sm' : undefined}
           testID={testID ? `${testID}-next-month` : undefined}
           onPress={() => setVisible(shiftMonth(visible.year, visible.month, 1))}
         />
+        {single ? (
+          <IconButton
+            icon="chevron-double-right"
+            accessibilityLabel="Next year"
+            variant="plain"
+            size="sm"
+            testID={testID ? `${testID}-next-year` : undefined}
+            onPress={() => setVisible(shiftMonth(visible.year, visible.month, 12))}
+          />
+        ) : null}
       </View>
 
       <View style={styles.week}>
@@ -93,7 +123,9 @@ export function DateRangeCalendar({
             const hasRange = Boolean(startDate && endDate && startDate !== endDate);
             const day = Number(date.slice(8));
 
-            const stateLabel = isStart
+            const stateLabel = single
+              ? ''
+              : isStart
               ? ', trip start'
               : isEnd
                 ? ', trip end'
@@ -122,7 +154,7 @@ export function DateRangeCalendar({
                   hitSlop={2}
                   onPress={() => {
                     selectionFeedback();
-                    onChange(nextDateRange({ startDate, endDate }, date));
+                    onChange(single ? { startDate: date, endDate: date } : nextDateRange({ startDate, endDate }, date));
                   }}
                   style={({ pressed }) => [
                     styles.day,
@@ -162,6 +194,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: spacing.sm,
+  },
+  month: {
+    flex: 1,
   },
   week: {
     flexDirection: 'row',

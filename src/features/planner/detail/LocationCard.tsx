@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Card, Icon, Notice, TextField } from '@/components/ui';
 import { toErrorMessage } from '@/lib/errors';
+import { openLink } from '@/lib/openLink';
 import { colors, radii, spacing } from '@/theme';
 
 import { daysUntilRefresh } from '../../places/cachePolicy';
@@ -72,7 +73,7 @@ export function LocationCard({ ctx }: { ctx: DetailContext }) {
           icon="google-maps"
           variant="secondary"
           size="sm"
-          onPress={() => void Linking.openURL(link.url)}
+          onPress={() => void openLink(link.url)}
           testID="plan-place-maps"
         />
         {!editing ? (

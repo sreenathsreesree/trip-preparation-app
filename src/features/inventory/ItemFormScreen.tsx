@@ -16,6 +16,8 @@ import {
 } from '@/components/ui';
 import { toErrorMessage } from '@/lib/errors';
 import { successFeedback } from '@/lib/haptics';
+import { useChanged, useUnsavedChanges } from '@/lib/useUnsavedChanges';
+import { usePickedPhotos } from './usePickedPhotos';
 import { colors, spacing } from '@/theme';
 
 import { ImagePickerField } from './components/ImagePickerField';
@@ -85,6 +87,9 @@ function Form({ itemId, initial }: { itemId: string | null; initial: ItemInput }
   const category = input.categoryId ? maps.byId.get(input.categoryId) : undefined;
   const subcategories = input.categoryId ? maps.childrenOf(input.categoryId) : [];
 
+  const photos = usePickedPhotos();
+  const leave = useUnsavedChanges(useChanged({ input, weightText }), () => photos.release());
+
   async function save() {
     setRevealed(true);
     if (Object.keys(errors).length > 0) return;
@@ -94,7 +99,9 @@ function Form({ itemId, initial }: { itemId: string | null; initial: ItemInput }
     try {
       const store = useInventoryStore.getState();
       const saved = itemId ? await store.updateItem(itemId, value) : await store.createItem(value);
+      photos.release(value.image?.uri);
       successFeedback();
+      leave();
       if (itemId) goBackOrHome();
       else router.replace({ pathname: '/inventory/item/[itemId]', params: { itemId: saved.id } });
     } catch (err) {
@@ -136,7 +143,10 @@ function Form({ itemId, initial }: { itemId: string | null; initial: ItemInput }
       <ImagePickerField
         label="Picture"
         image={input.image}
-        onChange={(image) => patch({ image })}
+        onChange={(image) => {
+          if (image?.source === 'photo') photos.add(image.uri);
+          patch({ image });
+        }}
         nameForSuggestion={input.name}
         fallbackIcon={category?.icon ?? 'shape-outline'}
         fallbackColor={category?.color ?? colors.info}

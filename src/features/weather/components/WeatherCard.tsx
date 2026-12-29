@@ -1,7 +1,7 @@
 import { StyleSheet, View } from "react-native";
 
 import { AppText, Card, Icon } from "@/components/ui";
-import { formatDate } from "@/lib/dates";
+import { formatDate, todayISO } from '@/lib/dates';
 import { spacing } from "@/theme";
 
 import type { GeoPoint } from "../../planner/model";
@@ -107,7 +107,7 @@ export function WeatherCard({
   const { forecast } = state.result;
   const { stale, age } = state;
   const today =
-    forecast.daily[0]?.date ?? new Date().toISOString().slice(0, 10);
+    forecast.daily[0]?.date ?? todayISO();
   const now = forecast.current;
   const code = describeCode(now?.code ?? forecast.daily[0]?.code ?? null);
   const todayOutlook = outlookFor(forecast, today, today);

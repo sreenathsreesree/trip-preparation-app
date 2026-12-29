@@ -3,12 +3,14 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
-import { ScreenHeader } from '@/components/layout/ScreenHeader';
-import { AppText, Button, IconButton, LoadingState, Notice, OptionTile, TextField, ToggleRow } from '@/components/ui';
+import { goBackOrHome, ScreenHeader } from '@/components/layout/ScreenHeader';
+import { AppText, Button, DateField, IconButton, LoadingState, Notice, OptionTile, TextField, ToggleRow } from '@/components/ui';
 import { useAuthStore } from '@/features/auth/authStore';
 import { confirmAction } from '@/lib/confirm';
+import { formatDateRange, todayISO } from '@/lib/dates';
 import { toErrorMessage } from '@/lib/errors';
 import { successFeedback } from '@/lib/haptics';
+import { useChanged, useUnsavedChanges } from '@/lib/useUnsavedChanges';
 import { deleteStoredImage, pickAndStoreImages, type PickSource } from '@/lib/imageStore';
 import { colors, radii, spacing } from '@/theme';
 
@@ -22,14 +24,9 @@ import { confirmPhotoRemoval } from './drive/photoRemoval';
 import { useJournalStore, useTripJournal } from './journalStore';
 import { defaultEntryDate, JOURNAL_LIMITS, MOOD_META, MOODS, validateEntry, type JournalEntry, type Mood } from './model';
 
-const todayIso = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
-
 function Editor({ trip, entry }: { trip: TripSummary; entry: JournalEntry | null }) {
   const plan = useTripPlan(trip.id).plan;
-  const [entryDate, setEntryDate] = useState(entry?.entryDate ?? defaultEntryDate(trip, todayIso()));
+  const [entryDate, setEntryDate] = useState(entry?.entryDate ?? defaultEntryDate(trip, todayISO()));
   const [title, setTitle] = useState(entry?.title ?? '');
   const [body, setBody] = useState(entry?.body ?? '');
   const [mood, setMood] = useState<Mood | null>(entry?.mood ?? null);
@@ -42,10 +39,13 @@ function Editor({ trip, entry }: { trip: TripSummary; entry: JournalEntry | null
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
-  const input = { entryDate: entryDate.trim(), title, body, mood, nodeId };
+  const input = { entryDate, title, body, mood, nodeId };
   const invalid = validateEntry(input);
   const photos = entry ? entry.photos.map((p) => ({ key: p.id, uri: p.uri })) : pending.map((uri) => ({ key: uri, uri }));
   const full = photos.length >= JOURNAL_LIMITS.photosMax;
+
+  // Photos picked for an entry that is never saved are removed again.
+  const leave = useUnsavedChanges(useChanged({ input, shared, pending }), () => pending.forEach(deleteStoredImage));
 
   async function save() {
     setTouched(true);
@@ -64,6 +64,7 @@ function Editor({ trip, entry }: { trip: TripSummary; entry: JournalEntry | null
         if (visibility === 'shared') await store.setVisibility(trip.id, created.id, 'shared');
       }
       successFeedback();
+      leave();
       router.back();
     } catch (err) {
       setError(toErrorMessage(err, 'Could not save the entry.'));
@@ -105,11 +106,7 @@ function Editor({ trip, entry }: { trip: TripSummary; entry: JournalEntry | null
     });
     if (!ok) return;
     await useJournalStore.getState().remove(trip.id, entry.id);
-    router.back();
-  }
-
-  function cancel() {
-    for (const uri of pending) deleteStoredImage(uri);
+    leave();
     router.back();
   }
 
@@ -121,7 +118,7 @@ function Editor({ trip, entry }: { trip: TripSummary; entry: JournalEntry | null
         title={entry ? 'Edit entry' : 'New entry'}
         trailing={entry ? <IconButton icon="delete-outline" tone="danger" accessibilityLabel="Delete entry" onPress={() => void remove()} testID="journal-delete" /> : undefined}
       />
-      <TextField label="Date" placeholder="YYYY-MM-DD" value={entryDate} onChangeText={setEntryDate} maxLength={10} helper={`Trip: ${trip.startDate} to ${trip.endDate}`} testID="journal-date" />
+      <DateField label="Date" value={entryDate} onChange={setEntryDate} helper={`Trip: ${formatDateRange(trip.startDate, trip.endDate)}`} testID="journal-date" />
       <TextField label="Title" placeholder="e.g. Sunrise at Kolukkumalai" value={title} onChangeText={setTitle} maxLength={JOURNAL_LIMITS.titleMax} testID="journal-title" />
       <TextField
         label="What happened"
@@ -206,7 +203,7 @@ function Editor({ trip, entry }: { trip: TripSummary; entry: JournalEntry | null
       {touched && invalid ? <Notice tone="warning" title={invalid} testID="journal-invalid" /> : null}
       {error ? <Notice tone="danger" title={error} /> : null}
       <Button label={entry ? 'Save changes' : 'Save entry'} icon="content-save-outline" loading={saving} onPress={() => void save()} fullWidth testID="journal-save" />
-      <Button label="Cancel" variant="ghost" onPress={cancel} fullWidth />
+      <Button label="Cancel" variant="ghost" onPress={goBackOrHome} fullWidth />
     </Screen>
   );
 }

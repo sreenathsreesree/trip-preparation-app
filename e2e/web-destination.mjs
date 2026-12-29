@@ -5,7 +5,7 @@
 //   npx expo export --platform web --output-dir dist && npm run e2e:destination
 //   SCREENSHOT_DIR=/tmp/shots npm run e2e:destination
 
-import { BASE, byId, check, expand, iso, launch, run, setStep, shot, text, waitText } from './harness.mjs';
+import { BASE, byId, check, expand, iso, launch, pickDate, run, setStep, shot, text, waitText } from './harness.mjs';
 
 const now = new Date();
 const day = (d) => new Date(now.getFullYear(), now.getMonth() + 1, d);
@@ -131,7 +131,7 @@ await run('Destination page test', async () => {
   await byId(page, 'detail-alert-title').fill('Gap road closed at night');
   check(await byId(page, 'detail-alert-save').isDisabled(), 'a notice needs a source');
   await byId(page, 'detail-alert-source').fill('District collector notice');
-  await byId(page, 'detail-alert-date').fill(iso(now));
+  await pickDate(page, 'detail-alert-date', iso(now));
   await byId(page, 'detail-alert-save').click();
   await byId(page, 'detail-alert-Gap road closed at night').waitFor();
   check((await text(page, 'detail-alert-Gap road closed at night')).includes('Source: District collector notice · checked'), 'shows the source and date');

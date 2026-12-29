@@ -111,6 +111,22 @@ export function deleteStoredImage(uri: string | null | undefined): void {
   }
 }
 
+/**
+ * Deletes any file this app keeps for itself: photos, imported PDFs and cached copies.
+ * Used only when a deleted account's data is erased. Files elsewhere are never touched.
+ */
+export function deleteAppFile(uri: string): void {
+  if (Platform.OS === 'web' || !uri.startsWith('file:') || uri.includes('/../')) return;
+  const own = [`${Paths.document.uri.replace(/\/$/, '')}/${IMAGE_DIR}/`, `${Paths.document.uri.replace(/\/$/, '')}/pdf-imports/`, `${Paths.cache.uri.replace(/\/$/, '')}/`];
+  if (!own.some((folder) => uri.startsWith(folder))) return;
+  try {
+    const file = new File(uri);
+    if (file.exists) file.delete();
+  } catch {
+    // Already gone.
+  }
+}
+
 const BASE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
 /** Base64 → bytes without depending on atob (not available everywhere). */

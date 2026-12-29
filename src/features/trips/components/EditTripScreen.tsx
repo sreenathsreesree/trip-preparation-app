@@ -8,13 +8,14 @@ import { Button, EmptyState, ErrorState, LoadingState, Notice, SectionHeader } f
 import { todayISO } from '@/lib/dates';
 import { toErrorMessage } from '@/lib/errors';
 import { successFeedback } from '@/lib/haptics';
+import { useUnsavedChanges } from '@/lib/useUnsavedChanges';
 import { spacing } from '@/theme';
 
 import { useTrip } from '../hooks';
 import type { TripSummary } from '../model';
 import { ALL_TRIP_FIELDS, useTripDraftStore } from '../tripDraftStore';
 import { useTripsStore } from '../tripsStore';
-import { draftToTripInput, hasErrors, pickErrors, validateTripDraft, type TripDraftField } from '../validation';
+import { draftFingerprint, draftToTripInput, hasErrors, pickErrors, tripToDraft, validateTripDraft, type TripDraftField } from '../validation';
 import { BasicsStep } from './create/BasicsStep';
 import { EditChecklistNote, TransportPicker } from './create/HowStep';
 import { WhenStep } from './create/WhenStep';
@@ -45,6 +46,8 @@ function EditForm({ trip }: { trip: TripSummary }) {
   );
   const showErrors = hasErrors(visibleErrors);
 
+  const leave = useUnsavedChanges(ready && draftFingerprint(draft) !== draftFingerprint(tripToDraft(trip)));
+
   async function save() {
     reveal(ALL_TRIP_FIELDS);
     if (hasErrors(allErrors)) return;
@@ -53,6 +56,7 @@ function EditForm({ trip }: { trip: TripSummary }) {
     try {
       await updateTrip(trip.id, draftToTripInput(draft, { minStartDate }));
       successFeedback();
+      leave();
       goBackOrHome();
     } catch (error) {
       setSaveError(toErrorMessage(error, 'Could not save your changes.'));

@@ -100,6 +100,16 @@ export function todayISO(): ISODate {
   return toISODate(new Date());
 }
 
+/**
+ * The local calendar date of a stored timestamp. Timestamps are saved in UTC, so cutting
+ * the first ten characters would show yesterday for anything done early in the morning in India.
+ */
+export function localDateOf(instant: string): ISODate {
+  if (ISO_DATE_PATTERN.test(instant)) return instant;
+  const date = new Date(instant);
+  return Number.isNaN(date.getTime()) ? instant.slice(0, 10) : toISODate(date);
+}
+
 export function addDays(iso: ISODate, days: number): ISODate {
   return fromUtcMs(toUtcMs(iso) + days * MS_PER_DAY);
 }

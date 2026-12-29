@@ -1,4 +1,5 @@
 import type { Database } from '@/db/types';
+import { localDateOf } from '@/lib/dates';
 
 import type { GalleryPhoto } from './gallery';
 
@@ -50,7 +51,7 @@ export function createGalleryRepository(db: Database) {
             tripId: m.trip_id,
             tripName: m.name,
             tripStart: m.start_date,
-            date: m.visited_on ?? m.created_at.slice(0, 10),
+            date: m.visited_on ?? localDateOf(m.created_at),
             source: 'memory',
             caption: '',
             place: m.place,

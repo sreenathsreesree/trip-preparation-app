@@ -9,11 +9,13 @@ import { Button, Notice } from '@/components/ui';
 import { todayISO } from '@/lib/dates';
 import { toErrorMessage } from '@/lib/errors';
 import { successFeedback } from '@/lib/haptics';
+import { useUnsavedChanges } from '@/lib/useUnsavedChanges';
 import { spacing } from '@/theme';
 
-import { CREATE_TRIP_STEPS, useTripDraftStore } from '../../tripDraftStore';
+import { blankDraft, CREATE_TRIP_STEPS, useTripDraftStore } from '../../tripDraftStore';
 import { useTripsStore } from '../../tripsStore';
 import {
+  draftFingerprint,
   draftToTripInput,
   hasErrors,
   pickErrors,
@@ -68,6 +70,9 @@ export function CreateTripFlow() {
     (Object.keys(revealed) as TripDraftField[]).filter((field) => revealed[field]),
   );
 
+  const mode = useTripDraftStore((state) => state.mode);
+  const leave = useUnsavedChanges(mode === 'create' && draftFingerprint(draft) !== draftFingerprint(blankDraft()));
+
   async function submit() {
     setSubmitError(null);
     setSubmitting(true);
@@ -75,6 +80,7 @@ export function CreateTripFlow() {
       const input = draftToTripInput(draft, { minStartDate });
       const trip = await createTrip(input, { withStarterChecklist, templateIds });
       successFeedback();
+      leave();
       // Offer planning straight away: a new trip may not have destinations yet.
       router.replace({ pathname: '/trips/[tripId]', params: { tripId: trip.id, created: '1' } });
     } catch (error) {

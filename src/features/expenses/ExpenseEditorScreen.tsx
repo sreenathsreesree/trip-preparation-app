@@ -4,10 +4,11 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
-import { AppText, Button, Icon, IconButton, LoadingState, Notice, OptionTile, SegmentedControl, TextField } from '@/components/ui';
+import { AppText, Button, DateField, Icon, IconButton, LoadingState, Notice, OptionTile, SegmentedControl, TextField } from '@/components/ui';
 import { confirmAction } from '@/lib/confirm';
 import { toErrorMessage } from '@/lib/errors';
 import { successFeedback } from '@/lib/haptics';
+import { useChanged, useUnsavedChanges } from '@/lib/useUnsavedChanges';
 import { colors, radii, spacing } from '@/theme';
 
 import { usePlannerStore, useTripPlan } from '../planner/plannerStore';
@@ -121,6 +122,8 @@ function Editor({ tripId, ws, expense, prefill }: { tripId: string; ws: Workspac
       return next;
     });
 
+  const leave = useUnsavedChanges(useChanged({ scope, title, currency, amount, category, spentOn, paidBy, method, placeNodeId, included: [...included].sort(), inputs, notes }) && !readOnly);
+
   async function addCategory() {
     setError(null);
     try {
@@ -147,7 +150,7 @@ function Editor({ tripId, ws, expense, prefill }: { tripId: string; ws: Workspac
           amountMinor: parsedAmount.minor,
           currency,
           category,
-          spentOn: spentOn.trim(),
+          spentOn,
           paidBy: scope === 'group' ? paidBy : null,
           splitMethod: method,
           splits: splitInputs,
@@ -158,6 +161,7 @@ function Editor({ tripId, ws, expense, prefill }: { tripId: string; ws: Workspac
         expense?.id ?? null,
       );
       successFeedback();
+      leave();
       router.back();
     } catch (e) {
       setError(toErrorMessage(e, 'Could not save the expense.'));
@@ -177,6 +181,7 @@ function Editor({ tripId, ws, expense, prefill }: { tripId: string; ws: Workspac
     if (!ok) return;
     try {
       await useExpenseStore.getState().removeExpense(tripId, expense.id);
+      leave();
       router.back();
     } catch (e) {
       setError(toErrorMessage(e, 'Could not delete it.'));
@@ -233,7 +238,7 @@ function Editor({ tripId, ws, expense, prefill }: { tripId: string; ws: Workspac
           ))}
         </View>
       ) : null}
-      <TextField label="Date" placeholder="YYYY-MM-DD" value={spentOn} onChangeText={setSpentOn} maxLength={10} editable={!readOnly} testID="calc-date" />
+      <DateField label="Date" value={spentOn} onChange={setSpentOn} disabled={readOnly} testID="calc-date" />
 
       <View style={styles.group}>
         <AppText variant="label" tone="textSecondary">

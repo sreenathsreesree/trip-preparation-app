@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Card, Icon, Notice, ProgressBar, ToggleRow } from '@/components/ui';
+import { formatDate, localDateOf } from '@/lib/dates';
+import { countOf } from '@/lib/text';
 import { colors, radii, spacing } from '@/theme';
 
 import { useAuthStore } from '../../auth/authStore';
@@ -163,7 +165,7 @@ export function DriveCard({ trip }: { trip: { id: string; name: string; startDat
                     <AppText variant="bodyStrong">{b.tripName}</AppText>
                     {b.modifiedTime ? (
                       <AppText variant="caption" tone="textMuted">
-                        Backed up {b.modifiedTime.slice(0, 10)}
+                        Backed up {formatDate(localDateOf(b.modifiedTime), { withYear: true })}
                       </AppText>
                     ) : null}
                   </View>
@@ -179,7 +181,7 @@ export function DriveCard({ trip }: { trip: { id: string; name: string; startDat
         <AppText variant="caption" tone="textSecondary" testID="journal-drive-result">
           Backed up · {lastBackup.photosUploaded} new {lastBackup.photosUploaded === 1 ? 'photo' : 'photos'}
           {lastBackup.journalUploaded ? ', journal updated' : ', journal unchanged'}
-          {lastBackup.photosMissing ? ` · ${lastBackup.photosMissing} photo(s) couldn’t be read on this device` : ''}
+          {lastBackup.photosMissing ? ` · ${countOf(lastBackup.photosMissing, 'photo')} couldn’t be read on this device` : ''}
         </AppText>
       ) : null}
       {lastRestore ? (
@@ -187,7 +189,7 @@ export function DriveCard({ trip }: { trip: { id: string; name: string; startDat
           Restored {lastRestore.entriesAdded} {lastRestore.entriesAdded === 1 ? 'entry' : 'entries'} and {lastRestore.photosAdded}{' '}
           {lastRestore.photosAdded === 1 ? 'photo' : 'photos'}
           {lastRestore.conflicts ? ` · ${lastRestore.conflicts} edited here kept as they are` : ''}
-          {lastRestore.photosMissing ? ` · ${lastRestore.photosMissing} photo(s) not found in Drive` : ''}
+          {lastRestore.photosMissing ? ` · ${countOf(lastRestore.photosMissing, 'photo')} not found in Drive` : ''}
         </AppText>
       ) : null}
       {s.error ? <Notice tone="danger" title={s.error} testID="journal-drive-error" /> : null}

@@ -16,7 +16,7 @@ import {
   Notice,
 } from '@/components/ui';
 import { confirmAction } from '@/lib/confirm';
-import { formatDate } from '@/lib/dates';
+import { formatDate, localDateOf } from '@/lib/dates';
 import { toErrorMessage } from '@/lib/errors';
 import { colors, radii, spacing } from '@/theme';
 
@@ -85,7 +85,7 @@ function TemplateBody({ template }: { template: TemplateSummary }) {
         <AppText variant="caption" tone="textMuted">
           {template.taskCount} {template.taskCount === 1 ? 'task' : 'tasks'} · {template.sectionCount}{' '}
           {template.sectionCount === 1 ? 'section' : 'sections'} · Edited{' '}
-          {formatDate(template.updatedAt.slice(0, 10), { withYear: true })}
+          {formatDate(localDateOf(template.updatedAt), { withYear: true })}
         </AppText>
         {checklist.tasks.length > 1 ? (
           <Button

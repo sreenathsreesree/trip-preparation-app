@@ -4,8 +4,9 @@ import { StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
-import { AppText, Button, Card, IconButton, Notice, OptionTile, TextField } from '@/components/ui';
+import { AppText, Button, Card, DateField, IconButton, Notice, OptionTile, TextField } from '@/components/ui';
 import { getRepositories } from '@/db/repositories';
+import { confirmAction } from '@/lib/confirm';
 import { formatDate } from '@/lib/dates';
 import { toErrorMessage } from '@/lib/errors';
 import { spacing } from '@/theme';
@@ -13,7 +14,6 @@ import { spacing } from '@/theme';
 import { PRIVATE_DOC_TYPES, type MyDocument, type PrivateDocType } from './myDocumentsRepository';
 
 const LABELS: Record<PrivateDocType, string> = { passport: 'Passport', id: 'ID card', visa: 'Visa', insurance: 'Insurance', medical: 'Medical', ticket: 'My ticket', booking: 'My booking', other: 'Other' };
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * My Trip: this person's own preparation — private documents, and links to
@@ -30,20 +30,32 @@ export function MyTripScreen({ tripId }: { tripId: string }) {
   }, [tripId]);
   useFocusEffect(
     useCallback(() => {
-      void reload();
+      reload().catch((e: unknown) => setError(toErrorMessage(e, 'Could not load your documents.')));
     }, [reload]),
   );
 
   const add = async () => {
     setError(null);
     try {
-      if ((form.date && !DATE.test(form.date)) || (form.expiry && !DATE.test(form.expiry))) throw new Error('Dates use the format YYYY-MM-DD.');
       const { myDocuments } = await getRepositories();
       await myDocuments.save(tripId, { title: form.title, type: form.type, date: form.date || null, reference: form.reference, link: '', expiry: form.expiry || null, placeName: '', notes: '' });
       setForm({ title: '', type: 'passport', date: '', reference: '', expiry: '' });
       await reload();
     } catch (e) {
       setError(toErrorMessage(e, 'Not saved.'));
+    }
+  };
+
+  const remove = async (doc: MyDocument) => {
+    const ok = await confirmAction({ title: `Remove “${doc.title}”?`, message: 'Its number and dates are deleted from this phone.', confirmLabel: 'Remove', destructive: true });
+    if (!ok) return;
+    setError(null);
+    try {
+      const { myDocuments } = await getRepositories();
+      await myDocuments.remove(doc.id);
+      await reload();
+    } catch (e) {
+      setError(toErrorMessage(e, 'Could not remove it.'));
     }
   };
 
@@ -68,7 +80,7 @@ export function MyTripScreen({ tripId }: { tripId: string }) {
             <View style={styles.flex}>
               <AppText variant="bodyStrong">{d.title}</AppText>
               <AppText variant="caption" tone="textMuted">
-                {[LABELS[d.type], d.reference ? `No. ${d.reference}` : '', d.date ? formatDate(d.date) : '', d.expiry ? `Expires ${formatDate(d.expiry)}` : ''].filter(Boolean).join(' · ')}
+                {[LABELS[d.type], d.reference ? `No. ${d.reference}` : '', d.date ? formatDate(d.date, { withYear: true }) : '', d.expiry ? `Expires ${formatDate(d.expiry, { withYear: true })}` : ''].filter(Boolean).join(' · ')}
               </AppText>
             </View>
             <IconButton
@@ -76,11 +88,8 @@ export function MyTripScreen({ tripId }: { tripId: string }) {
               size="sm"
               variant="plain"
               accessibilityLabel={`Remove ${d.title}`}
-              onPress={() =>
-                void getRepositories()
-                  .then(({ myDocuments }) => myDocuments.remove(d.id))
-                  .then(reload)
-              }
+              onPress={() => void remove(d)}
+              testID={`mydoc-remove-${d.title}`}
             />
           </View>
         </Card>
@@ -94,11 +103,11 @@ export function MyTripScreen({ tripId }: { tripId: string }) {
             ))}
           </View>
           <TextField label="Number / reference" value={form.reference} onChangeText={(reference) => setForm((f) => ({ ...f, reference }))} maxLength={80} testID="mydoc-ref" />
-          <TextField label="Date (YYYY-MM-DD, optional)" value={form.date} onChangeText={(date) => setForm((f) => ({ ...f, date }))} />
-          <TextField label="Expiry (YYYY-MM-DD, optional)" value={form.expiry} onChangeText={(expiry) => setForm((f) => ({ ...f, expiry }))} testID="mydoc-expiry" />
+          <DateField label="Date (optional)" value={form.date} onChange={(date) => setForm((f) => ({ ...f, date }))} clearable testID="mydoc-date" />
+          <DateField label="Expiry (optional)" value={form.expiry} onChange={(expiry) => setForm((f) => ({ ...f, expiry }))} clearable testID="mydoc-expiry" />
           <Button label="Save privately" icon="lock-outline" size="sm" disabled={!form.title.trim()} onPress={() => void add()} testID="mydoc-add" />
           <AppText variant="caption" tone="textMuted">
-            Kept on this phone only. Not shared with the group and not uploaded.
+            Not shared with the group and not uploaded by Trip Prep. Android’s own phone backup, if you use it, may include the app’s data.
           </AppText>
         </View>
       </Card>
