@@ -23,7 +23,7 @@ function ActionTile({ label, icon, active = false, onPress, accessibilityLabel, 
       testID={testID}
     >
       <Icon name={icon} size={22} tone={active ? 'accent' : 'textSecondary'} />
-      <AppText variant="caption" tone={active ? 'accent' : 'textSecondary'} numberOfLines={1}>
+      <AppText variant="caption" tone={active ? 'accent' : 'textSecondary'} align="center" numberOfLines={2} maxFontSizeMultiplier={1.3} style={styles.tileLabel}>
         {label}
       </AppText>
     </Pressable>
@@ -143,15 +143,20 @@ const styles = StyleSheet.create({
   tile: {
     flex: 1,
     minWidth: 0,
-    minHeight: 64,
+    minHeight: 72,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingVertical: spacing.xs,
     gap: spacing.xxs,
-    paddingHorizontal: spacing.xs,
+    paddingHorizontal: spacing.xxs,
     borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
+  },
+  tileLabel: {
+    fontSize: 11,
+    lineHeight: 14,
   },
   tileActive: {
     borderColor: colors.accentBorder,

@@ -133,16 +133,18 @@ export function SectionsPanel({
                 testID={sectionTestId(section)}
               >
                 <Icon name={sectionIcon(section, own)} color={meta.tint} size={18} />
-                <AppText variant="body" style={styles.flex} numberOfLines={1}>
-                  {section.title}
-                </AppText>
-                {essentials > 0 ? <Icon name="alert-decagram" size={16} color={colors.danger} /> : null}
-                <View style={styles.bar}>
+                <View style={styles.summary}>
+                  <View style={styles.titleLine}>
+                    <AppText variant="body" style={styles.flex} numberOfLines={2}>
+                      {section.title}
+                    </AppText>
+                    {essentials > 0 ? <Icon name="alert-decagram" size={16} color={colors.danger} /> : null}
+                    <AppText variant="caption" tone="textMuted">
+                      {stats.done}/{stats.total}
+                    </AppText>
+                  </View>
                   <ProgressBar value={completionPercent(stats) / 100} color={meta.tint} height={4} />
                 </View>
-                <AppText variant="caption" tone="textMuted" style={styles.count}>
-                  {stats.done}/{stats.total}
-                </AppText>
               </Pressable>
               <IconButton icon="dots-vertical" size="sm" variant="plain" accessibilityLabel={`${section.title} options`} onPress={() => setMenuFor(section)} testID={`section-menu-${section.title}`} />
             </View>
@@ -285,8 +287,8 @@ const styles = StyleSheet.create({
   open: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 48, paddingVertical: spacing.sm, paddingHorizontal: spacing.xs },
   pressed: { backgroundColor: colors.surfaceRaised },
   flex: { flex: 1 },
-  bar: { width: 48 },
-  count: { minWidth: 32, textAlign: 'right' },
+  summary: { flex: 1, gap: spacing.xs },
+  titleLine: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, paddingHorizontal: spacing.sm },
   form: { gap: spacing.sm, padding: spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
   icons: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },

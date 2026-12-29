@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { ActionSheet, AppText, Button, Card, Icon, IconButton, MiniStepper, Notice, OptionTile, SearchField, TextField } from '@/components/ui';
 import { confirmAction } from '@/lib/confirm';
 import { toErrorMessage } from '@/lib/errors';
+import { countOf } from '@/lib/text';
 import { colors, radii, spacing } from '@/theme';
 
 import { useInventoryStore } from '../../inventory/inventoryStore';
@@ -78,13 +79,16 @@ export function GroupsManager({ sectionId }: { sectionId: string }) {
           </View>
         ) : (
           <View key={g.id} style={styles.groupRow}>
-            <Icon name="folder-outline" tone="textSecondary" />
-            <AppText variant="body" style={styles.flex}>
-              {g.title}
-            </AppText>
-            <AppText variant="caption" tone="textMuted">
-              {countIn(g.id)}
-            </AppText>
+            <View style={styles.groupName}>
+              <Icon name="folder-outline" tone="textSecondary" />
+              <AppText variant="body" style={styles.flex}>
+                {g.title}
+              </AppText>
+              <AppText variant="caption" tone="textMuted">
+                {countOf(countIn(g.id), 'task')}
+              </AppText>
+            </View>
+            <View style={styles.groupActions}>
             <IconButton icon="arrow-up" size="sm" variant="plain" accessibilityLabel={`Move ${g.title} up`} disabled={i === 0} onPress={() => void run(() => store().moveGroup(sectionId, g.id, -1), 'Could not move it.')} testID={`section-group-up-${g.title}`} />
             <IconButton icon="arrow-down" size="sm" variant="plain" accessibilityLabel={`Move ${g.title} down`} disabled={i === groups.length - 1} onPress={() => void run(() => store().moveGroup(sectionId, g.id, 1), 'Could not move it.')} testID={`section-group-down-${g.title}`} />
             <IconButton icon="pencil-outline" size="sm" variant="plain" accessibilityLabel={`Rename ${g.title}`} onPress={() => setEditing({ id: g.id, title: g.title })} testID={`section-group-rename-${g.title}`} />
@@ -104,6 +108,7 @@ export function GroupsManager({ sectionId }: { sectionId: string }) {
               }}
               testID={`section-group-delete-${g.title}`}
             />
+            </View>
           </View>
         ),
       )}
@@ -276,7 +281,9 @@ const styles = StyleSheet.create({
   left: { alignSelf: 'flex-start' },
   fieldButton: { marginTop: spacing.lg },
   chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
-  groupRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44 },
+  groupRow: { gap: spacing.xxs, paddingVertical: spacing.xs, borderBottomWidth: 1, borderBottomColor: colors.border },
+  groupName: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  groupActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.xs },
   pick: {
     flexDirection: 'row',
     alignItems: 'center',

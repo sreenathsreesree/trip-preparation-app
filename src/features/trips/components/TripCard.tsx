@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText, Card, Icon, IconButton, Tag } from '@/components/ui';
 import { formatDateRange, type ISODate } from '@/lib/dates';
+import { countOf } from '@/lib/text';
 import { colors, radii, spacing } from '@/theme';
 
 import {
@@ -87,7 +88,14 @@ export function TripCard({ trip, today, onMore }: TripCardProps) {
         ) : null}
       </View>
       <View style={styles.meter}>
-        <ReadinessMeter readiness={trip.readiness} />
+        {lifecycle === 'active' ? (
+          <ReadinessMeter readiness={trip.readiness} />
+        ) : (
+          // The trip is over (or put away): “not ready to depart” would be a false alarm.
+          <AppText variant="caption" tone="textMuted" testID={`trip-card-done-${trip.id}`}>
+            {trip.readiness.total === 0 ? 'No checklist tasks' : `${trip.readiness.done} of ${countOf(trip.readiness.total, 'checklist task')} done`}
+          </AppText>
+        )}
       </View>
     </Card>
   );

@@ -1,7 +1,8 @@
 import { Image } from 'expo-image';
-import { Linking, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { AppText, Button, Icon, IconButton } from '@/components/ui';
+import { openLink } from '@/lib/openLink';
 import { colors, spacing } from '@/theme';
 
 import { useAutoCover } from './useAutoCover';
@@ -43,8 +44,8 @@ export function AutoCover({
       {cover?.status === 'found' && uri ? (
         <>
           <Image source={imageSource(uri)} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={`${label}: ${cover.title}`} cachePolicy="memory-disk" transition={150} />
-          <View style={[styles.credit, creditAtTop && styles.creditTop]}>
-            <AppText variant="caption" style={styles.creditText} numberOfLines={1} onPress={() => void Linking.openURL(cover.sourceUrl)} testID={testID ? `${testID}-credit` : undefined}>
+          <View style={[styles.credit, creditAtTop ? styles.creditTop : styles.creditBottom]}>
+            <AppText variant="caption" style={styles.creditText} numberOfLines={1} onPress={() => void openLink(cover.sourceUrl)} testID={testID ? `${testID}-credit` : undefined}>
               {cover.title} · {cover.credit} · {cover.license} · Wikimedia Commons
             </AppText>
             {!compact ? (
@@ -90,13 +91,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
     paddingLeft: spacing.sm,
     backgroundColor: colors.photoChrome,
   },
-  creditTop: { top: 0, bottom: undefined },
+  creditTop: { top: 0 },
+  creditBottom: { bottom: 0 },
   creditText: { flex: 1, color: colors.textPrimary },
 });

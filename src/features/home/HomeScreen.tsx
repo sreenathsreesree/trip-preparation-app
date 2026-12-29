@@ -41,7 +41,7 @@ function Stat({ value, label, tone }: { value: number; label: string; tone: 'acc
       <AppText variant="h2" tone={tone}>
         {value}
       </AppText>
-      <AppText variant="label" tone="textMuted">
+      <AppText variant="caption" tone="textMuted" align="center">
         {label}
       </AppText>
     </View>
@@ -214,6 +214,8 @@ const styles = StyleSheet.create({
   stat: {
     flex: 1,
     alignItems: 'center',
+    alignSelf: 'flex-start',
+    paddingHorizontal: spacing.xs,
     gap: spacing.xxs,
   },
   statDivider: {

@@ -36,8 +36,9 @@ export const colors = {
 
   // Text.
   textPrimary: palette.iceWhite,
-  textSecondary: withAlpha(palette.iceWhite, 0.7),
-  textMuted: withAlpha(palette.iceWhite, 0.48),
+  // Both stay above 4.5:1 on every surface (checked in theme/__tests__/contrast.test.ts).
+  textSecondary: withAlpha(palette.iceWhite, 0.78),
+  textMuted: withAlpha(palette.iceWhite, 0.64),
   textOnAccent: palette.expeditionCharcoal,
 
   // Brand accents.
@@ -50,8 +51,8 @@ export const colors = {
   warningSoft: withAlpha(palette.trailAmber, 0.14),
 
   // Supporting status colour for destructive actions (not part of the core palette).
-  danger: '#F28B7D',
-  dangerSoft: withAlpha('#F28B7D', 0.14),
+  danger: '#F4988B',
+  dangerSoft: withAlpha('#F4988B', 0.14),
 
   overlay: withAlpha('#0E1318', 0.72),
   /** Full-screen photo viewer: near-black backdrop, translucent chrome and small badges over photos. */
@@ -62,7 +63,7 @@ export const colors = {
   // Supporting status hues for inventory and shopping states.
   violet: '#B8A6F2',
   teal: '#6FD6C2',
-  neutral: '#8A949C',
+  neutral: '#A6B0B8',
 } as const;
 
 /**
@@ -73,7 +74,7 @@ export const categoryPalette = [
   palette.signalLime,
   palette.glacierBlue,
   palette.trailAmber,
-  colors.danger,
+  '#F28B7D',
   colors.violet,
   colors.teal,
   '#D9C49A',

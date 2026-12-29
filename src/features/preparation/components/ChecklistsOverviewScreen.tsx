@@ -18,7 +18,7 @@ import {
   SegmentedControl,
   Tag,
 } from '@/components/ui';
-import { formatDate, formatDateRange } from '@/lib/dates';
+import { formatDate, formatDateRange, localDateOf } from '@/lib/dates';
 import { toErrorMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme';
 
@@ -121,15 +121,17 @@ function TripChecklistCard({ trip, expanded, onToggle }: { trip: TripSummary; ex
                 testID="checklist-packing-row"
               >
                 <Icon name="bag-suitcase-outline" color={colors.accent} size={18} />
-                <AppText variant="body" style={styles.sectionTitle} numberOfLines={1}>
-                  Packing
-                </AppText>
-                <View style={styles.bar}>
+                <View style={styles.summary}>
+                  <View style={styles.titleLine}>
+                    <AppText variant="body" style={styles.sectionTitle} numberOfLines={1}>
+                      Packing
+                    </AppText>
+                    <AppText variant="caption" tone="textMuted">
+                      {progress.packing.done}/{progress.packing.total}
+                    </AppText>
+                  </View>
                   <ProgressBar value={progress.packing.total ? progress.packing.done / progress.packing.total : 0} height={4} />
                 </View>
-                <AppText variant="caption" tone="textMuted" style={styles.count}>
-                  {progress.packing.done}/{progress.packing.total}
-                </AppText>
                 <Icon name="chevron-right" size={18} tone="textMuted" />
               </Pressable>,
             ]
@@ -284,7 +286,7 @@ function TemplatesTab() {
                   <Tag label={`${template.sectionCount} sections`} icon="format-list-group" />
                 </View>
                 <AppText variant="caption" tone="textMuted">
-                  Edited {formatDate(template.updatedAt.slice(0, 10), { withYear: true })}
+                  Edited {formatDate(localDateOf(template.updatedAt), { withYear: true })}
                 </AppText>
               </View>
               <Icon name="chevron-right" tone="textMuted" />
@@ -401,12 +403,14 @@ const styles = StyleSheet.create({
   sectionTitle: {
     flex: 1,
   },
-  bar: {
-    width: 56,
+  summary: {
+    flex: 1,
+    gap: spacing.xs,
   },
-  count: {
-    minWidth: 32,
-    textAlign: 'right',
+  titleLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
   },
   templatesHeader: {
     flexDirection: 'row',

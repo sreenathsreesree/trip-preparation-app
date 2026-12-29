@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import ReanimatedSwipeable, {
   type SwipeableMethods,
 } from 'react-native-gesture-handler/ReanimatedSwipeable';
-import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { AppText, Icon, IconButton, ReorderControls } from '@/components/ui';
 import { selectionFeedback } from '@/lib/haptics';
@@ -41,12 +41,14 @@ export function TaskRow({
   const swipeable = useRef<SwipeableMethods>(null);
   const done = Boolean(onToggle) && task.isDone;
   const essentialOpen = task.priority === 'essential' && !task.isDone && Boolean(onToggle);
+  const badge = !hidePriority && task.priority !== 'recommended';
   const meta = [context, task.description].filter(Boolean).join(' · ');
 
   return (
     // No exit animation: rows move between groups (to do / done / reorder) and a
-    // fading copy would overlap the re-rendered list.
-    <Animated.View entering={FadeIn.duration(180)} layout={LinearTransition}>
+    // fading copy would overlap the re-rendered list. No layout animation either: it
+    // measures every row on each tick, which froze long lists.
+    <Animated.View entering={FadeIn.duration(180)}>
       <ReanimatedSwipeable
         ref={swipeable}
         friction={2}
@@ -118,8 +120,9 @@ export function TaskRow({
               >
                 {task.title}
               </AppText>
-              {meta || task.notes ? (
+              {meta || task.notes || badge ? (
                 <View style={styles.metaRow}>
+                  {badge ? <PriorityBadge priority={task.priority} /> : null}
                   {task.notes ? <Icon name="note-text-outline" size={14} tone="textMuted" /> : null}
                   {meta ? (
                     <AppText variant="caption" tone="textMuted" numberOfLines={1} style={styles.flex}>
@@ -129,7 +132,6 @@ export function TaskRow({
                 </View>
               ) : null}
             </View>
-            {hidePriority ? null : <PriorityBadge priority={task.priority} />}
             {reorder ? null : <Icon name="chevron-right" size={18} tone="textMuted" />}
           </Pressable>
 

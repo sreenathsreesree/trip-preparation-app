@@ -97,6 +97,7 @@ export function ExpeditionTabBar({
                 tone={focused ? 'textPrimary' : 'textMuted'}
                 style={styles.label}
                 numberOfLines={1}
+                maxFontSizeMultiplier={1.2}
               >
                 {label}
               </AppText>
@@ -138,8 +139,9 @@ const styles = StyleSheet.create({
     minHeight: sizes.tabBarHeight - spacing.sm,
     paddingTop: spacing.sm,
   },
+  // Sentence case: five uppercase labels ran into each other on a small phone.
   label: {
-    fontSize: 10,
-    letterSpacing: 0.8,
+    letterSpacing: 0,
+    textTransform: 'none',
   },
 });

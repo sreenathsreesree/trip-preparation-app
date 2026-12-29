@@ -65,7 +65,7 @@ export function NextTripHero({ trip, today }: { trip: TripSummary; today: ISODat
         <ReadinessMeter readiness={trip.readiness} size="large" />
 
         <Button
-          label="Open preparation dashboard"
+          label="Open trip"
           icon="arrow-right"
           iconPosition="trailing"
           onPress={() => router.push({ pathname: '/trips/[tripId]', params: { tripId: trip.id } })}
