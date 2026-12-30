@@ -3,28 +3,11 @@
 // documents — at 360 px. Provider calls are answered by harness fixtures.
 //
 //   npx expo export --platform web --output-dir dist && npm run e2e:journey
-import { BASE, byId, check, iso, launch, plannerAdd, plannerTab, run, setStep, shot, text, waitText } from './harness.mjs';
+import { byId, check, createTrip as planTrip, launch, plannerAdd, plannerTab, run, setStep, shot, text, waitText } from './harness.mjs';
 
 const today = new Date();
 const plus = (n) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + n);
-async function pickDay(page, date) {
-  for (let i = 0; i < 3 && (await byId(page, `calendar-day-${iso(date)}`).count()) === 0; i++) await byId(page, 'trip-calendar-next-month').click();
-  await byId(page, `calendar-day-${iso(date)}`).click();
-}
-async function createTrip(page, name) {
-  await page.goto(`${BASE}/trips/new`);
-  await byId(page, 'trip-name-input').waitFor({ timeout: 60_000 });
-  await byId(page, 'trip-name-input').fill(name);
-  await byId(page, 'category-mountains').click();
-  await byId(page, 'wizard-next').click();
-  await pickDay(page, plus(2));
-  await pickDay(page, plus(5));
-  await byId(page, 'wizard-next').click();
-  await byId(page, 'transport-car').click();
-  await byId(page, 'wizard-create').click();
-  await byId(page, 'trip-dashboard').waitFor();
-  return page.url().split('?')[0];
-}
+const createTrip = async (page, name) => (await planTrip(page, { name, start: plus(2), end: plus(5) })).url;
 async function setLocation(page, trip, name, value) {
   await page.goto(`${trip}/plan`);
   await byId(page, `plan-open-${name}`).click();
@@ -82,11 +65,11 @@ await run('Journey test', async () => {
   check(JSON.stringify(await routeOrder(page)) === JSON.stringify(before), 'previous order restored');
   await shot(page, 'journey-02-optimise');
 
-  setStep('Group Trip and My Trip');
+  setStep('Travel together and my private papers');
   await page.goto(trip);
   await byId(page, 'trip-group').click();
   await byId(page, 'group-not-shared').waitFor();
-  await page.goto(trip);
+  await page.goto(`${trip}/prepare`);
   await byId(page, 'trip-mine').click();
   await byId(page, 'my-trip-screen').waitFor();
   await byId(page, 'mydoc-title').fill('My passport');

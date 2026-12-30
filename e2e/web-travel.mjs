@@ -8,32 +8,14 @@
 //   npx expo export --platform web --output-dir dist && npm run e2e:travel
 import { readFileSync } from 'node:fs';
 
-import { BASE, byId, check, expand, iso, launch, providers, run, setStep, shot, text, waitText } from './harness.mjs';
+import { BASE, byId, check, createTrip as planTrip, expand, launch, plannerTab, providers, run, setStep, shot, text } from './harness.mjs';
 
 const today = new Date();
 const plus = (n) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + n);
 const PDF = readFileSync(new URL('../test/pdf/itinerary-chrome.pdf', import.meta.url));
 const SCANNED = readFileSync(new URL('../test/pdf/scanned-image-only.pdf', import.meta.url));
 
-async function pickDay(page, date) {
-  for (let i = 0; i < 3 && (await byId(page, `calendar-day-${iso(date)}`).count()) === 0; i++) await byId(page, 'trip-calendar-next-month').click();
-  await byId(page, `calendar-day-${iso(date)}`).click();
-}
-
-async function createTrip(page, name) {
-  await page.goto(`${BASE}/trips/new`);
-  await byId(page, 'trip-name-input').waitFor({ timeout: 60_000 });
-  await byId(page, 'trip-name-input').fill(name);
-  await byId(page, 'category-mountains').click();
-  await byId(page, 'wizard-next').click();
-  await pickDay(page, plus(1));
-  await pickDay(page, plus(4));
-  await byId(page, 'wizard-next').click();
-  await byId(page, 'transport-car').click();
-  await byId(page, 'wizard-create').click();
-  await byId(page, 'trip-dashboard').waitFor();
-  return page.url().split('?')[0];
-}
+const createTrip = async (page, name) => (await planTrip(page, { name, start: plus(1), end: plus(4) })).url;
 
 async function choosePdf(page, name, buffer) {
   const chooser = page.waitForEvent('filechooser');
@@ -144,14 +126,14 @@ await run('Travel experience test', async () => {
   setStep('trip: cover, weather along the trip, packing ideas need approval');
   await page.goto(trip);
   await byId(page, 'trip-cover-credit').waitFor();
-  await expand(page, 'trip-weather-section');
-  await byId(page, 'trip-weather').waitFor();
+  await byId(page, 'room-plan').click();
+  await plannerTab(page, 'weather');
   await byId(page, 'weather-packing-hints').waitFor();
   await page.goto(`${trip}/packing`);
   await byId(page, 'packing-screen').waitFor();
   check((await byId(page, 'packing-category-none').count()) === 0, 'nothing added to packing by itself');
-  await page.goto(trip);
-  await expand(page, 'trip-weather-section');
+  await page.goto(`${trip}/plan`);
+  await plannerTab(page, 'weather');
   await byId(page, 'weather-hint-add-cold').click();
   await byId(page, 'weather-hint-added-cold').waitFor();
   await page.goto(`${trip}/packing/category/none`);

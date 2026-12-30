@@ -7,26 +7,12 @@
 //
 //   npx expo export --platform web --output-dir dist && npm run e2e:calculator
 
-import { BASE, byId, check, iso, launch, run, setStep, shot, text, waitText } from './harness.mjs';
+import { BASE, byId, check, createTrip as planTrip, launch, openTripId, run, setStep, shot, text, waitText } from './harness.mjs';
 
 const now = new Date();
 const later = (months, d) => new Date(now.getFullYear(), now.getMonth() + months, d);
 
-async function createTrip(page, name, months) {
-  await page.goto(`${BASE}/trips/new`);
-  await byId(page, 'trip-name-input').waitFor({ timeout: 60_000 });
-  await byId(page, 'trip-name-input').fill(name);
-  await byId(page, 'category-mountains').click();
-  await byId(page, 'wizard-next').click();
-  for (let i = 0; i < months; i++) await byId(page, 'trip-calendar-next-month').click();
-  await byId(page, `calendar-day-${iso(later(months, 10))}`).click();
-  await byId(page, `calendar-day-${iso(later(months, 14))}`).click();
-  await byId(page, 'wizard-next').click();
-  await byId(page, 'transport-car').click();
-  await byId(page, 'wizard-create').click();
-  await byId(page, 'trip-dashboard').waitFor();
-  return page.url().split('?')[0].split('/').pop();
-}
+const createTrip = async (page, name, months) => (await planTrip(page, { name, start: later(months, 10), end: later(months, 14) })).id;
 
 async function addExpense(page, { title, amount, currency, payer, method, inputs, exclude = [], personal = false, category }) {
   await byId(page, 'calc-add').click();
@@ -50,19 +36,16 @@ async function addExpense(page, { title, amount, currency, payer, method, inputs
 await run('Trip calculator test', async () => {
   let { context, page, errors, dialogs } = await launch();
 
-  setStep('trips and the Home entry point');
+  setStep('trips; Money opens from Home');
   const goa = await createTrip(page, 'Goa Later', 3);
   const kerala = await createTrip(page, 'Kerala Soon', 1);
   await page.goto(BASE);
-  await byId(page, 'home-calculator').click();
-  await byId(page, 'calc-home').waitFor();
-  const order = await page.evaluate(() => [...document.querySelectorAll('[data-testid^="calc-trip-"]')].map((e) => e.getAttribute('data-testid')));
-  check(order[0] === 'calc-trip-Kerala Soon' && order.includes('calc-trip-Goa Later'), 'the next trip is listed first');
-  check((await text(page, 'calc-trip-Kerala Soon')).includes('Active trip'), 'the active trip is highlighted');
-  await shot(page, 'calc-01-trips');
-  await byId(page, 'calc-trip-Kerala Soon').click();
+  check((await openTripId(page)) === kerala && (await text(page, 'trip-name')) === 'Kerala Soon', 'Home opens on the next trip');
+  await byId(page, 'room-money').click();
   await byId(page, 'calc-workspace').waitFor();
-  check(page.url().includes(kerala) && !page.url().includes(goa), 'opens that trip’s own workspace');
+  check(page.url().includes(kerala) && !page.url().includes(goa), 'opens that trip’s own Money page');
+  check((await text(page, 'tip-money')).includes('who owes whom') || (await text(page, 'tip-money')).length > 20, 'a one-line hint explains the page the first time');
+  await shot(page, 'calc-01-money');
 
   setStep('people');
   await byId(page, 'calc-panel-expenses').waitFor();
@@ -218,9 +201,12 @@ await run('Trip calculator test', async () => {
   await byId(page, 'calc-expense-Fuel').waitFor();
   check((await byId(page, 'calc-expense-Accommodation').count()) === 0 && !(await text(page, 'calc-expenses')).includes('29,400'), 'estimates are never saved as expenses');
 
-  setStep('quick calculator from the trip dashboard');
+  setStep('quick calculator inside Money');
   await page.goto(`${BASE}/trips/${kerala}`);
-  await byId(page, 'trip-calculator').click();
+  await byId(page, 'room-money').click();
+  await byId(page, 'calc-workspace').waitFor();
+  check((await byId(page, 'tip-money').count()) === 0, 'the hint is shown only once');
+  await byId(page, 'calc-tab-calculator').click();
   await byId(page, 'calc-quick').waitFor();
   await context.setOffline(true);
   for (const key of ['1', '2', 'Plus', '3', '0', 'Multiply', '2', 'Equals']) await byId(page, `calc-key-${key}`).click();

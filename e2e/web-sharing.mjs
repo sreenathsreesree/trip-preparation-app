@@ -6,7 +6,7 @@
 //
 //   npx expo export --platform web --output-dir dist && npm run e2e:sharing
 
-import { BASE, byId, check, iso, launch, run, setStep, shot, text } from './harness.mjs';
+import { BASE, byId, check, createTrip, launch, run, setStep, shot, text } from './harness.mjs';
 
 const now = new Date();
 const day = (d) => new Date(now.getFullYear(), now.getMonth() + 1, d);
@@ -15,19 +15,7 @@ await run('Sharing test', async () => {
   const { page, errors } = await launch();
 
   setStep('create a trip');
-  await page.goto(`${BASE}/trips/new`);
-  await byId(page, 'trip-name-input').waitFor({ timeout: 60_000 });
-  await byId(page, 'trip-name-input').fill('Shared Kerala');
-  await byId(page, 'category-mountains').click();
-  await byId(page, 'wizard-next').click();
-  await byId(page, 'trip-calendar-next-month').click();
-  await byId(page, `calendar-day-${iso(day(10))}`).click();
-  await byId(page, `calendar-day-${iso(day(14))}`).click();
-  await byId(page, 'wizard-next').click();
-  await byId(page, 'transport-car').click();
-  await byId(page, 'wizard-create').click();
-  await byId(page, 'trip-dashboard').waitFor();
-  const trip = page.url().split('?')[0];
+  const { url: trip } = await createTrip(page, { name: 'Shared Kerala', start: day(10), end: day(14) });
 
   setStep('share screen from the trip menu');
   await byId(page, 'trip-actions').click();

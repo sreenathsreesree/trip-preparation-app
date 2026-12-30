@@ -261,10 +261,66 @@ export async function plannerMove(page, name, direction) {
   await byId(page, 'plan-node-actions').waitFor({ state: 'hidden' });
 }
 
-/** Switches the destination planner to a tab ('destinations', 'route' or 'navigation'). */
+/** Today plus `n` days (local). */
+export function plusDays(n) {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return d;
+}
+
+/** Picks a day in the trip calendar, turning the pages of the months as a person would. */
+export async function pickTripDay(page, date) {
+  const cell = byId(page, `calendar-day-${iso(date)}`);
+  for (let i = 0; i < 24 && (await cell.count()) === 0; i += 1) await byId(page, 'trip-calendar-next-month').click();
+  await cell.click();
+}
+
+/** The trip shown by the open trip page (Home, or `/trips/<id>`). */
+export async function openTripId(page) {
+  const root = page.locator('[data-testid^="trip-home-"]:visible').first();
+  await root.waitFor({ timeout: 60_000 });
+  return (await root.getAttribute('data-testid')).slice('trip-home-'.length);
+}
+
+/**
+ * Plans a trip through the three questions (Where / When / Who and how) and returns
+ * `{ id, url }`. The app ends on Home, showing the new trip.
+ */
+export async function createTrip(page, { name, place, start = plusDays(1), end = plusDays(4), transport = 'car', category, travellers = [], beforeCreate, open = true } = {}) {
+  if (open) await page.goto(`${BASE}/trips/new`);
+  await byId(page, 'trip-place-input').waitFor({ timeout: 60_000 });
+  if (place) {
+    await byId(page, 'trip-place-input').fill(place);
+    await byId(page, 'wizard-next').click();
+  } else {
+    await byId(page, 'trip-no-place').click();
+  }
+  await byId(page, 'trip-calendar').waitFor();
+  await pickTripDay(page, start);
+  await pickTripDay(page, end);
+  await byId(page, 'wizard-next').click();
+  await byId(page, `transport-${transport}`).click();
+  for (const person of travellers) {
+    await byId(page, 'traveller-add').click();
+    await page.locator('[data-testid^="traveller-name-"]').last().fill(person);
+  }
+  if (name) await byId(page, 'trip-name-input').fill(name);
+  if (category) {
+    await expand(page, 'trip-more-choices');
+    await byId(page, `category-${category}`).click();
+  }
+  if (beforeCreate) await beforeCreate();
+  await byId(page, 'wizard-create').click();
+  await byId(page, 'home-screen').waitFor();
+  await byId(page, 'trip-created').waitFor();
+  const id = await openTripId(page);
+  return { id, url: `${BASE}/trips/${id}` };
+}
+
+/** Switches Plan to a tab ('destinations', 'route', 'navigation' or 'weather'). */
 export async function plannerTab(page, tab) {
   await byId(page, 'planner-screen').getByTestId(`segment-${tab}`).click();
-  await byId(page, tab === 'route' ? 'plan-route' : tab === 'navigation' ? 'plan-navigation' : 'planner-add').waitFor();
+  await byId(page, tab === 'route' ? 'plan-route' : tab === 'navigation' ? 'plan-navigation' : tab === 'weather' ? 'trip-weather' : 'planner-add').waitFor();
 }
 
 /**

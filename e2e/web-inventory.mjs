@@ -12,37 +12,21 @@
 // restart the browser to check persistence; delete a trip and keep its
 // shopping history. See harness.mjs for the shared helpers.
 
-import { BASE, byId, check, iso, launch, plannerAdd, run, setStep, shot, text, waitText, within } from './harness.mjs';
+import { BASE, byId, check, createTrip as planTrip, launch, run, setStep, shot, text, waitText, within } from './harness.mjs';
 
 const now = new Date();
 const month = now.getMonth() + 1; // trips next month
 const day = (d) => new Date(now.getFullYear(), month, d);
 
 async function createTrip(page, { name, place, category, from, to, travellers, transport }) {
-  await page.goto(`${BASE}/trips/new`);
-  await byId(page, 'trip-name-input').waitFor();
-  await byId(page, 'trip-name-input').fill(name);
-  await byId(page, `category-${category}`).click();
-  await byId(page, 'wizard-next').click();
-  await byId(page, 'trip-calendar-next-month').click();
-  await byId(page, `calendar-day-${iso(day(from))}`).click();
-  await byId(page, `calendar-day-${iso(day(to))}`).click();
-  for (const [index, traveller] of travellers.entries()) {
-    if (index > 0) await byId(page, 'traveller-add').click();
-    await byId(page, `traveller-name-${index}`).fill(traveller.name);
-    if (traveller.child) await byId(page, `traveller-kind-${index}`).click();
-  }
-  await byId(page, 'wizard-next').click();
-  await byId(page, `transport-${transport}`).click();
-  await byId(page, 'wizard-create').click();
-  await byId(page, 'trip-dashboard').waitFor();
-  const url = page.url().split('?')[0];
-  // Destinations are planned in the planner.
-  await page.goto(`${url}/plan`);
-  await byId(page, 'planner-screen').waitFor();
-  await plannerAdd(page, place);
-  await page.goto(url);
-  await byId(page, 'trip-dashboard').waitFor();
+  const [me, ...others] = travellers;
+  const { url } = await planTrip(page, {
+    name, place, category, transport, start: day(from), end: day(to), travellers: others.map((t) => t.name),
+    beforeCreate: async () => {
+      await byId(page, 'traveller-name-0').fill(me.name);
+      for (const [index, t] of travellers.entries()) if (t.child) await byId(page, `traveller-kind-${index}`).click();
+    },
+  });
   return url;
 }
 
@@ -180,8 +164,8 @@ await run('Inventory & packing test', async () => {
     travellers: [{ name: 'Asha' }, { name: 'Kabir', child: true }],
     transport: 'flight',
   });
-  await byId(page, 'readiness-summary').waitFor();
-  check((await byId(page, 'packing-summary').count()) === 0, 'the dashboard shows one readiness summary, not a packing task card');
+  await byId(page, 'next-step').waitFor();
+  check((await byId(page, 'packing-summary').count()) === 0 && (await byId(page, 'next-step').count()) === 1, 'Home shows one next step, not a packing task card');
   await shot(page, 'm4-07-dashboard-card');
   const tripB = await createTrip(page, {
     name: 'Photo Walk',
@@ -232,7 +216,7 @@ await run('Inventory & packing test', async () => {
 
   setStep('confirm trip A (reserves)');
   await byId(page, 'packing-confirm').click();
-  await within(page, 'packing-screen', 'Confirmed · inventory reserved for these dates').waitFor();
+  await within(page, 'packing-screen', 'Confirmed · your things are kept for these dates').waitFor();
   await shot(page, 'm4-09-packing-confirmed');
   await page.goto(cameraUrl);
   await byId(page, 'item-detail').waitFor();
@@ -264,7 +248,7 @@ await run('Inventory & packing test', async () => {
   await shot(page, 'm4-10b-entry-editor');
   await byId(page, 'entry-remove').click();
   await byId(page, 'packing-category-screen').waitFor();
-  check(dialogs.some((d) => d.includes('stays in your inventory')), 'removing explains the item stays in the inventory');
+  check(dialogs.some((d) => d.includes('stays in My gear')), 'removing explains the item stays in the inventory');
   await within(page, 'packing-category-screen', 'Nothing in Photography yet').waitFor();
   check(true, 'entry removed');
 
@@ -342,7 +326,7 @@ await run('Inventory & packing test', async () => {
   await within(page, 'buy-tab', 'Purchased (1)').waitFor();
   await byId(page, 'purchase-Travel adapter').click();
   await byId(page, 'sheet-action-inventory').click();
-  await within(page, 'buy-tab', 'Travel adapter added to your inventory.').waitFor();
+  await within(page, 'buy-tab', 'Travel adapter added to My gear.').waitFor();
   await byId(page, 'purchase-Travel adapter').click();
   await byId(page, 'sheet-action-trip').click();
   await within(page, 'buy-tab', 'Travel adapter added to the packing list.').waitFor();
@@ -388,7 +372,7 @@ await run('Inventory & packing test', async () => {
   ({ context, page, errors, dialogs } = await launch());
   await page.goto(`${tripA}/packing`);
   await byId(page, 'packing-screen').waitFor({ timeout: 60_000 });
-  await within(page, 'packing-screen', 'Confirmed · inventory reserved for these dates').waitFor();
+  await within(page, 'packing-screen', 'Confirmed · your things are kept for these dates').waitFor();
   await categoryRow(page, 'Uncategorised').click();
   await within(page, 'packing-category-screen', 'Travel adapter').waitFor();
   check(true, 'packing list and confirmation persisted');
@@ -411,7 +395,7 @@ await run('Inventory & packing test', async () => {
   await byId(page, 'trip-dashboard').waitFor();
   await byId(page, 'trip-actions').click();
   await byId(page, 'sheet-action-delete').click();
-  await byId(page, 'trips-screen').waitFor();
+  await byId(page, 'home-screen').waitFor();
   await page.goto(cameraUrl);
   await byId(page, 'item-detail').waitFor();
   await within(page, 'item-detail', 'Not on any packing list yet', { exact: false }).waitFor();

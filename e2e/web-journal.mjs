@@ -5,7 +5,7 @@
 //   npx expo export --platform web --output-dir dist && npm run e2e:journal
 //   SCREENSHOT_DIR=/tmp/shots npm run e2e:journal
 
-import { BASE, byId, check, expand, iso, launch, pickDate, run, setStep, shot, text, waitText } from './harness.mjs';
+import { byId, check, createTrip as planTrip, expand, iso, launch, pickDate, run, setStep, shot, text, waitText } from './harness.mjs';
 
 const now = new Date();
 const longDate = (d) => `${d.getDate()} ${d.toLocaleString('en', { month: 'long' })} ${d.getFullYear()}`;
@@ -13,21 +13,7 @@ const day = (d) => new Date(now.getFullYear(), now.getMonth() + 1, d);
 // 1×1 PNG.
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
-async function createTrip(page, name) {
-  await page.goto(`${BASE}/trips/new`);
-  await byId(page, 'trip-name-input').waitFor({ timeout: 60_000 });
-  await byId(page, 'trip-name-input').fill(name);
-  await byId(page, 'category-mountains').click();
-  await byId(page, 'wizard-next').click();
-  await byId(page, 'trip-calendar-next-month').click();
-  await byId(page, `calendar-day-${iso(day(10))}`).click();
-  await byId(page, `calendar-day-${iso(day(14))}`).click();
-  await byId(page, 'wizard-next').click();
-  await byId(page, 'transport-car').click();
-  await byId(page, 'wizard-create').click();
-  await byId(page, 'trip-dashboard').waitFor();
-  return page.url().split('?')[0];
-}
+const createTrip = async (page, name) => (await planTrip(page, { name, start: day(10), end: day(14) })).url;
 
 async function writeEntry(page, { date, title, body, mood, place, photo = false }) {
   await byId(page, 'journal-new').click();
@@ -66,9 +52,10 @@ await run('Journal test', async () => {
   await byId(page, 'detail-memory-save').click();
   await waitText(page, 'detail-memories', (v) => v.includes('Memory saved'));
 
-  setStep('dashboard entry point, empty state, Drive not set up');
+  setStep('Memories → Journal, empty state, Drive not set up');
   await page.goto(trip);
-  await byId(page, 'journal-open').click();
+  await byId(page, 'room-memories').click();
+  await byId(page, 'memories-screen').getByTestId('segment-journal').click();
   await byId(page, 'journal-screen').waitFor();
   await byId(page, 'journal-drive-off').waitFor();
   check((await byId(page, 'journal-drive-connect').count()) === 0, 'no Drive button when Drive is not set up');
@@ -144,7 +131,7 @@ await run('Journal test', async () => {
   check((await page.locator(`[data-testid="journal-entry-Tea hills"] img`).count()) === 1, 'photo persisted');
   check((await text(page, 'journal-screen')).includes('2 entries'), 'entry count persisted');
   await page.goto(trip);
-  await byId(page, 'journal-open').waitFor();
-  check(true, 'dashboard links to the journal');
+  await waitText(page, 'room-memories-status', (v) => /2 (journal )?entries/.test(v));
+  check(true, 'the Memories row on the trip counts the journal entries');
   check(errors.length === 0, `no uncaught page errors after restart (${errors.join(' | ') || 'none'})`);
 });

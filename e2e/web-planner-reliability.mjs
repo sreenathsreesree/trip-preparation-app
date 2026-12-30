@@ -4,33 +4,19 @@
 //   npm run e2e:planner-reliability
 //
 // 1. Offline: with the network cut (Playwright offline mode), the planner,
-//    place details, the route and Home's "Continue planning" keep working,
+//    place details, the route and Home keep working,
 //    because they only use the on-device database. On web, Expo Router loads
 //    each screen's code on first visit, so the screens are opened once online
 //    first (Android ships one bundle, so this warm-up is web-only).
 // 2. Scale: a 100-place plan (10 main destinations x 9 places): expand /
 //    collapse, scrolling, action sheets, reordering and the small-screen layout.
 
-import { BASE, byId, check, expand, iso, launch, plannerAdd, run, setStep, shot, text, waitText, within, plannerMove, plannerTab, dragRouteStop } from './harness.mjs';
+import { byId, check, createTrip as planTrip, dragRouteStop, expand, launch, plannerAdd, plannerMove, plannerTab, run, setStep, shot, text, waitText, within } from './harness.mjs';
 
 const now = new Date();
 const day = (d) => new Date(now.getFullYear(), now.getMonth() + 1, d);
 
-async function createTrip(page, name, from, to) {
-  await page.goto(`${BASE}/trips/new`);
-  await byId(page, 'trip-name-input').waitFor({ timeout: 60_000 });
-  await byId(page, 'trip-name-input').fill(name);
-  await byId(page, 'category-mountains').click();
-  await byId(page, 'wizard-next').click();
-  await byId(page, 'trip-calendar-next-month').click();
-  await byId(page, `calendar-day-${iso(day(from))}`).click();
-  await byId(page, `calendar-day-${iso(day(to))}`).click();
-  await byId(page, 'wizard-next').click();
-  await byId(page, 'transport-car').click();
-  await byId(page, 'wizard-create').click();
-  await byId(page, 'trip-dashboard').waitFor();
-  return page.url().split('?')[0];
-}
+const createTrip = async (page, name, from, to) => (await planTrip(page, { name, start: day(from), end: day(to) })).url;
 
 /** Milliseconds from just before `action` until `predicate` holds (includes the click itself). */
 async function timed(page, action, predicate, timeout = 10_000) {
@@ -66,15 +52,15 @@ await run('Planner reliability test', async () => {
   await plannerTab(page, 'destinations');
   await byId(page, 'planner-screen').waitFor();
   await goBack(page); // no history: goes Home inside the app (no reload)
-  await byId(page, 'home-continue-planning').waitFor();
+  await byId(page, 'home-screen').getByTestId('room-plan').waitFor();
 
-  setStep('offline: continue planning from Home');
+  setStep('offline: open Plan from Home');
   await context.setOffline(true);
   const online = await page.evaluate(() => navigator.onLine);
   check(online === false, 'browser is offline');
-  await byId(page, 'home-continue-planning').click();
+  await byId(page, 'home-screen').getByTestId('room-plan').click();
   await byId(page, 'planner-screen').waitFor();
-  check(true, 'Home “Continue planning” opens the planner offline');
+  check(true, 'Plan opens from Home offline');
 
   setStep('offline: add, nest, rename, move, promote, reorder, route, remove');
   await plannerAdd(page, 'Hadimba Temple', { parent: 'Manali' });
@@ -97,12 +83,12 @@ await run('Planner reliability test', async () => {
 
   await byId(page, 'plan-more-Key Monastery').click();
   await byId(page, 'sheet-action-promote').click();
-  await waitText(page, 'planner-screen', (v) => v.includes('4 main destinations'));
+  await waitText(page, 'planner-screen', (v) => v.includes('4 main places'));
   await byId(page, 'plan-more-Chandratal').click();
   await byId(page, 'sheet-action-move').click();
   await byId(page, 'plan-move-into-Kaza').click();
   await byId(page, 'planner-screen').waitFor();
-  await waitText(page, 'planner-screen', (v) => v.includes('3 main destinations'));
+  await waitText(page, 'planner-screen', (v) => v.includes('3 main places'));
   check(true, 'promoted and nested offline');
 
   await plannerMove(page, 'Kaza', 'up');
@@ -162,7 +148,7 @@ await run('Planner reliability test', async () => {
     await plannerAdd(page, `Region ${r}`, { toggleRoute: r % 2 === 0 });
     for (let p = 1; p <= 9; p += 1) await plannerAdd(page, `R${r} Spot ${p}`, { parent: `Region ${r}` });
   }
-  await waitText(page, 'planner-screen', (v) => v.includes('10 main destinations · 100 places'));
+  await waitText(page, 'planner-screen', (v) => v.includes('10 main places, 90 inside'));
   check(true, `100 places added through the UI in ${Math.round((Date.now() - started) / 1000)} s`);
 
   setStep('scale: expand / collapse, scroll, sheets, reorder');
@@ -196,7 +182,7 @@ await run('Planner reliability test', async () => {
   );
   check(sheetMs < 1500, `action sheet on the last row opens in ${sheetMs} ms`);
   await byId(page, 'sheet-action-promote').click();
-  await waitText(page, 'planner-screen', (v) => v.includes('11 main destinations'));
+  await waitText(page, 'planner-screen', (v) => v.includes('11 main places'));
 
   const reorderMs = await timed(
     page,

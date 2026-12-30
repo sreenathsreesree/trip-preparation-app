@@ -4,7 +4,7 @@
 //   npx expo export --platform web --output-dir dist && npm run e2e:packing
 //   SCREENSHOT_DIR=/tmp/shots npm run e2e:packing
 
-import { BASE, byId, check, dragElement, expand, iso, launch, run, setStep, shot, text, touchDragElement, touchTap, waitText, within } from './harness.mjs';
+import { BASE, byId, check, createTrip as planTrip, dragElement, expand, launch, run, setStep, shot, text, touchDragElement, touchTap, waitText, within } from './harness.mjs';
 
 async function waitFor(fn, timeout = 15_000) {
   const end = Date.now() + timeout;
@@ -18,21 +18,7 @@ async function waitFor(fn, timeout = 15_000) {
 const now = new Date();
 const day = (d) => new Date(now.getFullYear(), now.getMonth() + 1, d);
 
-async function createTrip(page, name, from, to) {
-  await page.goto(`${BASE}/trips/new`);
-  await byId(page, 'trip-name-input').waitFor({ timeout: 60_000 });
-  await byId(page, 'trip-name-input').fill(name);
-  await byId(page, 'category-beach').click();
-  await byId(page, 'wizard-next').click();
-  await byId(page, 'trip-calendar-next-month').click();
-  await byId(page, `calendar-day-${iso(day(from))}`).click();
-  await byId(page, `calendar-day-${iso(day(to))}`).click();
-  await byId(page, 'wizard-next').click();
-  await byId(page, 'transport-car').click();
-  await byId(page, 'wizard-create').click();
-  await byId(page, 'trip-dashboard').waitFor();
-  return page.url().split('?')[0];
-}
+const createTrip = async (page, name, from, to) => (await planTrip(page, { name, start: day(from), end: day(to), category: 'beach' })).url;
 
 async function addInventoryItem(page, name, category, quantity = 1) {
   await page.goto(`${BASE}/inventory/item/new`);
@@ -244,8 +230,8 @@ await run('Packing categories test', async () => {
   check(true, 'marked as bought from the packing list');
   await menu();
   await byId(page, 'sheet-action-keep').click();
-  await within(page, 'category-info', 'Shampoo is now in My Inventory.').waitFor();
-  await within(page, 'packing-category-screen', 'From inventory', { exact: false }).waitFor();
+  await within(page, 'category-info', 'Shampoo is now in My gear.').waitFor();
+  await within(page, 'packing-category-screen', 'From My gear', { exact: false }).waitFor();
   await page.getByRole('checkbox', { name: 'Shampoo packed' }).click();
   await waitText(page, 'category-progress', (v) => v.includes('1 of 1 packed'));
   check(true, 'bought item kept in inventory and packed');
@@ -292,7 +278,7 @@ await run('Packing categories test', async () => {
   await byId(page, 'packing-category-screen').locator('[data-testid^="entry-menu-"]').first().click();
   await byId(page, 'sheet-action-remove').click();
   await within(page, 'packing-category-screen', 'Nothing in Clothing yet').waitFor();
-  check(dialogs.some((d) => d.includes('stays in My Inventory')), 'remove confirms and keeps the inventory item');
+  check(dialogs.some((d) => d.includes('stays in My gear')), 'remove confirms and keeps the inventory item');
   await page.goto(`${BASE}/inventory`);
   await byId(page, 'inventory-screen').waitFor();
   await within(page, 'inventory-screen', '3 items · 7 units', { exact: false }).waitFor();
@@ -300,10 +286,10 @@ await run('Packing categories test', async () => {
 
   setStep('Clothing lives in Packing: groups, filters, move to group');
   const tripBId = new URL(tripB).pathname.split('/').pop();
-  await page.goto(tripB);
+  await page.goto(`${tripB}/prepare`);
   await byId(page, 'trip-clothing').click();
   await byId(page, 'packing-category-screen').waitFor({ timeout: 60_000 });
-  check(/Clothing/.test(await text(page, 'packing-category-screen')) && page.url().includes(tripBId), 'the dashboard’s Clothing opens Packing → Clothing for this trip');
+  check(/Clothing/.test(await text(page, 'packing-category-screen')) && page.url().includes(tripBId), 'Clothing on Prepare opens Packing → Clothing for this trip');
   await byId(page, 'quick-owned-Merino T-shirt').click();
   await within(page, 'packing-category-screen', 'Merino T-shirt').waitFor();
   await byId(page, 'category-groups-toggle').click();
@@ -327,9 +313,10 @@ await run('Packing categories test', async () => {
   await page.waitForTimeout(400);
   check((await byId(page, 'category-group-Nightwear').count()) === 0 && (await within(page, 'packing-category-screen', 'Merino T-shirt').count()) > 0, 'deleting a group keeps its items');
 
-  setStep('Templates: packing sections become packing items, with approval');
-  await page.goto(`${BASE}/checklists`);
-  await byId(page, 'segment-templates').click();
+  setStep('Saved lists: packing sections become packing items, with approval');
+  await page.goto(`${BASE}/inventory`);
+  await byId(page, 'open-saved-lists').click();
+  await byId(page, 'saved-lists-screen').waitFor();
   await byId(page, 'templates-new').click();
   await byId(page, 'template-name-input').fill('Old clothes');
   await byId(page, 'template-save').click();
@@ -342,9 +329,8 @@ await run('Packing categories test', async () => {
     await within(page, 'template-editor', task).waitFor();
   }
   const applyOldClothes = async () => {
-    await page.goto(tripB);
-    await byId(page, 'open-checklist').click();
-    await byId(page, `checklist-trip-sections-${tripBId}`).waitFor({ timeout: 60_000 });
+    await page.goto(`${tripB}/prepare`);
+    await byId(page, 'prepare-lists').waitFor({ timeout: 60_000 });
     await byId(page, 'apply-templates').click();
     await page.locator('[data-testid^="template-option-"]').first().click();
     await byId(page, 'apply-templates-confirm').click();
@@ -361,18 +347,17 @@ await run('Packing categories test', async () => {
   await byId(page, 'items-tab').waitFor({ timeout: 60_000 });
   await categoryRow(page, 'Clothing').click();
   await within(page, 'packing-category-screen', 'Rain jacket').waitFor();
-  check((await within(page, 'packing-category-screen', 'Sun hat').count()) > 0, 'the template’s clothes are Clothing packing items');
+  check((await within(page, 'packing-category-screen', 'Sun hat').count()) > 0, 'the saved list’s clothes are Clothing packing items');
 
   setStep('From your old checklist: move or keep, each confirmed');
   // An old-style Clothing checklist section with tasks, as earlier versions created it.
-  await page.goto(`${BASE}/checklists`);
-  await byId(page, `checklist-trip-toggle-${tripBId}`).waitFor({ timeout: 60_000 });
-  if ((await byId(page, `checklist-trip-sections-${tripBId}`).count()) === 0) await byId(page, `checklist-trip-toggle-${tripBId}`).click();
+  await page.goto(`${tripB}/prepare`);
+  await byId(page, `sections-panel-${tripBId}`).waitFor({ timeout: 60_000 });
   await byId(page, 'section-add-open').click();
   await byId(page, 'section-form-name').fill('Clothing');
   await byId(page, 'section-form-starter').fill('Wool scarf\nSun cap');
   await byId(page, 'section-form-save').click();
-  await byId(page, `checklist-trip-sections-${tripBId}`).getByTestId('section-card-clothing').waitFor();
+  await byId(page, `sections-panel-${tripBId}`).getByTestId('section-card-clothing').waitFor();
   await page.goto(`${tripB}/packing`);
   await byId(page, 'old-checklist').waitFor({ timeout: 60_000 });
   asked = dialogs.length;
@@ -386,42 +371,34 @@ await run('Packing categories test', async () => {
   await categoryRow(page, 'Clothing').click();
   await within(page, 'packing-category-screen', 'Wool scarf').waitFor();
   check(true, 'the moved task is now a Clothing packing item');
-  await page.goto(`${BASE}/checklists`);
-  await byId(page, `checklist-trip-toggle-${tripBId}`).click();
-  const kept = byId(page, `checklist-trip-sections-${tripBId}`).getByRole('button', { name: /^Clothing:/ });
+  await page.goto(`${tripB}/prepare`);
+  const kept = byId(page, `sections-panel-${tripBId}`).getByRole('button', { name: /^Clothing:/ });
   await kept.first().waitFor();
   check((await kept.count()) === 1, 'the old Clothing section stays while it still has a (kept) task');
   await kept.first().click();
   await byId(page, 'section-old-packing').waitFor();
   check(/Sun cap/.test(await text(page, 'section-screen-custom')) && !/Wool scarf/.test(await text(page, 'section-screen-custom')), 'the kept task is still in the checklist; the moved one is not');
 
-  setStep('Checklist: compact trip cards, one open at a time');
+  setStep('Prepare: one screen with the total, what comes first and every list');
   const tripAId = new URL(tripA).pathname.split('/').pop();
-  await page.goto(`${BASE}/checklists`);
-  await byId(page, `checklist-trip-toggle-${tripAId}`).waitFor({ timeout: 60_000 });
-  check((await page.locator('[data-testid^="checklist-trip-sections-"]').count()) === 0, 'several upcoming trips start collapsed');
-  const collapsedCount = await text(page, `checklist-trip-count-${tripAId}`);
-  await byId(page, `checklist-trip-toggle-${tripAId}`).click();
-  await byId(page, `checklist-trip-sections-${tripAId}`).waitFor();
-  const sums = await byId(page, `checklist-trip-sections-${tripAId}`).locator('[data-testid^="section-card-"], [data-testid="checklist-packing-row"]').allInnerTexts();
+  await page.goto(`${tripA}/prepare`);
+  await byId(page, 'prepare-lists').waitFor({ timeout: 60_000 });
+  const total = await text(page, 'readiness-count');
+  const sums = await byId(page, 'prepare-lists').locator('[data-testid^="section-card-"], [data-testid="checklist-packing-row"]').allInnerTexts();
   const totals = sums.map((t) => /(\d+)\/(\d+)/.exec(t)).filter(Boolean).reduce((a, m) => [a[0] + Number(m[1]), a[1] + Number(m[2])], [0, 0]);
-  check(collapsedCount.startsWith(`${totals[0]}/${totals[1]}`), `collapsed figure ${collapsedCount} matches the sections (${totals[0]}/${totals[1]})`);
-  await byId(page, `checklist-trip-toggle-${tripBId}`).click();
-  await byId(page, `checklist-trip-sections-${tripBId}`).waitFor();
-  check((await byId(page, `checklist-trip-sections-${tripAId}`).count()) === 0, 'opening another trip closes the first');
-  await byId(page, `checklist-trip-toggle-${tripBId}`).click();
-  check((await page.locator('[data-testid^="checklist-trip-sections-"]').count()) === 0, 'tapping the open trip closes it');
-  await byId(page, `checklist-trip-toggle-${tripAId}`).click();
-  await byId(page, `checklist-trip-sections-${tripAId}`).locator('[data-testid="section-card-documents"]').click();
+  check(total === `${totals[0]} of ${totals[1]} done`, `the total (${total}) matches the lists below (${totals[0]}/${totals[1]})`);
+  const firstRows = byId(page, 'prepare-first').locator('[data-testid^="task-check-"]');
+  check((await firstRows.count()) === 5, 'the first five must-do tasks are on top');
+  await byId(page, 'prepare-first-more').click();
+  check((await firstRows.count()) > 5, 'and the rest of them on request');
+  await byId(page, 'section-card-documents').click();
   await byId(page, 'section-screen-documents').waitFor();
-  check(page.url().includes(tripAId), 'a section opens for the right trip');
+  check(page.url().includes(tripAId), 'a list opens for the right trip');
 
-  setStep('Checklist: sections managed inline (add, rename, reorder, delete, from Inventory)');
-  await page.goto(`${BASE}/checklists`);
-  await byId(page, `checklist-trip-toggle-${tripAId}`).waitFor({ timeout: 60_000 });
-  await byId(page, `checklist-trip-toggle-${tripAId}`).click();
+  setStep('Checklist: sections managed inline (add, rename, reorder, delete, from My gear)');
+  await page.goto(`${tripA}/prepare`);
   const panel = byId(page, `sections-panel-${tripAId}`);
-  await panel.waitFor();
+  await panel.waitFor({ timeout: 60_000 });
   check((await byId(page, 'manage-sections').count()) === 0, 'no separate Manage sections button');
   const order = async () => (await panel.locator('[data-testid^="section-card-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid'))));
   await byId(page, 'section-add-open').click();
@@ -449,17 +426,15 @@ await run('Packing categories test', async () => {
   await waitFor(async () => (await order()).indexOf('section-card-camera-gear') === before.indexOf('section-card-camera-gear') - 1);
   check(true, 'Move up reorders the sections');
   await page.reload();
-  await byId(page, `checklist-trip-toggle-${tripAId}`).waitFor({ timeout: 60_000 });
-  await byId(page, `checklist-trip-toggle-${tripAId}`).click();
-  await panel.waitFor();
+  await panel.waitFor({ timeout: 60_000 });
   check((await order()).indexOf('section-card-camera-gear') === before.indexOf('section-card-camera-gear') - 1, 'the new order survives a reload');
   await byId(page, 'section-from-category').click();
   await byId(page, 'section-category-Electronics').click();
   await byId(page, 'section-inventory').waitFor();
   await byId(page, 'section-inventory-item-Phone charger').click();
   await byId(page, 'section-inventory-add').click();
-  await waitText(page, 'sections-message', (v) => v.includes('1 added from Inventory'));
-  check(true, 'an Inventory category becomes a section with the chosen item');
+  await waitText(page, 'sections-message', (v) => v.includes('1 added from My gear'));
+  check(true, 'a gear category becomes a section with the chosen item');
   await byId(page, 'section-card-electronics').waitFor();
   check((await text(page, 'section-card-electronics')).includes('0/1'), 'the Electronics section holds the item');
   await byId(page, 'section-from-category').click();
@@ -474,10 +449,8 @@ await run('Packing categories test', async () => {
   check(dialogs.length > dialogsBefore && dialogs.at(-1).includes('Camera gear'), 'deleting a section asks first');
 
   setStep('Checklist: sections reorder by drag-and-drop');
-  await page.goto(`${BASE}/checklists`);
-  await byId(page, `checklist-trip-toggle-${tripAId}`).waitFor({ timeout: 60_000 });
-  await byId(page, `checklist-trip-toggle-${tripAId}`).click();
-  await panel.waitFor();
+  await page.goto(`${tripA}/prepare`);
+  await panel.waitFor({ timeout: 60_000 });
   const firstRow = panel.locator('[data-testid^="section-row-"]').first();
   const firstName = (await firstRow.getAttribute('data-testid')).slice('section-row-'.length);
   await dragElement(page, byId(page, 'section-row-Electronics').locator('[data-testid^="drag-"]'), byId(page, `section-row-${firstName}`), 'before');
@@ -523,8 +496,8 @@ await run('Packing categories test', async () => {
   check(true, 'Move to a group');
   await byId(page, 'task-menu-Travel adapter').click();
   await byId(page, 'sheet-action-section').click();
-  await byId(page, 'task-section-sheet').getByText('Documents', { exact: true }).click();
-  await waitText(page, 'section-message', (v) => v.includes('Moved “Travel adapter” to Documents'));
+  await byId(page, 'task-section-sheet').getByText('Papers', { exact: true }).click();
+  await waitText(page, 'section-message', (v) => v.includes('Moved “Travel adapter” to Papers'));
   await waitFor(async () => (await page.getByRole('button', { name: 'Travel adapter. Edit task' }).count()) === 0);
   check(true, 'Move to another section');
 
@@ -544,14 +517,14 @@ await run('Packing categories test', async () => {
   await byId(page, 'task-inventory-source').waitFor();
   await byId(page, 'task-save').click();
   await sectionScreen.waitFor();
-  await within(page, 'section-screen-custom', 'From Inventory · ×1').first().waitFor();
-  check((await byId(page, 'task-qty-Power bank-value').count()) === 1, 'a task can be linked to an Inventory item in the editor');
+  await within(page, 'section-screen-custom', 'From My gear · ×1').first().waitFor();
+  check((await byId(page, 'task-qty-Power bank-value').count()) === 1, 'a task can be linked to a thing from My gear in the editor');
   await page.getByRole('button', { name: 'Power bank. Edit task' }).click();
   await byId(page, 'task-inventory-unlink').click();
   await byId(page, 'task-save').click();
   await sectionScreen.waitFor();
   await waitFor(async () => (await byId(page, 'task-qty-Power bank-value').count()) === 0);
-  check(true, 'and unlinked again (the Inventory item is untouched)');
+  check(true, 'and unlinked again (the thing in My gear is untouched)');
 
   const before3 = dialogs.length;
   await byId(page, 'task-menu-Power bank').click();
@@ -559,7 +532,7 @@ await run('Packing categories test', async () => {
   await waitFor(async () => (await page.getByRole('button', { name: 'Power bank. Edit task' }).count()) === 0);
   check(dialogs.length > before3 && /Remove this task from the trip/.test(dialogs.at(-1) ?? ''), 'removing a task asks first');
 
-  setStep('Inventory picker: browse by category, no duplicates');
+  setStep('My gear picker: browse by category, no duplicates');
   await byId(page, 'section-add-from-inventory').click();
   await byId(page, 'section-inventory').waitFor();
   await byId(page, 'section-inventory-category-Clothing').click();
@@ -570,14 +543,12 @@ await run('Packing categories test', async () => {
   await byId(page, 'section-inventory-category-Clothing').click();
   await byId(page, 'section-inventory-item-Merino T-shirt').click();
   await byId(page, 'section-inventory-add').click();
-  await waitText(page, 'section-message', (v) => v.includes('1 added from Inventory'));
-  check(true, 'the chosen item is added, linked to Inventory');
+  await waitText(page, 'section-message', (v) => v.includes('1 added from My gear'));
+  check(true, 'the chosen item is added, linked to My gear');
 
   setStep('Success notifications: dismiss after 3 s or on close; data stays');
-  await page.goto(`${BASE}/checklists`);
-  await byId(page, `checklist-trip-toggle-${tripAId}`).waitFor({ timeout: 60_000 });
-  await byId(page, `checklist-trip-toggle-${tripAId}`).click();
-  await panel.waitFor();
+  await page.goto(`${tripA}/prepare`);
+  await panel.waitFor({ timeout: 60_000 });
   const addSection = async (name) => {
     await byId(page, 'section-add-open').click();
     await byId(page, 'section-form-name').fill(name);
@@ -608,10 +579,9 @@ await run('Packing categories test', async () => {
   await byId(page, 'section-form').getByRole('button', { name: 'Cancel' }).click();
   await addSection('Ferry');
   await waitText(page, 'sections-message', (v) => v.includes('Ferry'));
-  await byId(page, `checklist-trip-toggle-${tripAId}`).click();
-  await byId(page, `checklist-trip-toggle-${tripAId}`).click();
-  await panel.waitFor();
-  check((await byId(page, 'sections-message').count()) === 0 && (await byId(page, 'section-card-ferry').count()) === 1, 'reopening the trip card shows no old message; the section is there');
+  await page.goto(`${tripA}/prepare`);
+  await panel.waitFor({ timeout: 60_000 });
+  check((await byId(page, 'sections-message').count()) === 0 && (await byId(page, 'section-card-ferry').count()) === 1, 'reopening Prepare shows no old message; the section is there');
   for (const name of ['Snacks', 'Maps', 'Tolls', 'Fuel', 'Ferry']) {
     await byId(page, `section-menu-${name}`).click();
     await byId(page, 'sheet-action-delete').click();
@@ -679,42 +649,27 @@ await run('Packing categories test', async () => {
   await waitFor(async () => /Passport copy/.test(await text(page, 'section-group-block-Visas')));
   check(true, 'the touch arrangement is saved');
 
-  setStep('Dashboard 2.0: overview only, six shortcuts, weather folded');
+  setStep('an opened trip: photo, one next step and four rooms');
   await page.goto(tripA);
   await byId(page, 'trip-dashboard').waitFor();
-  check((await byId(page, 'trip-hero').count()) === 1 && (await byId(page, 'trip-cover-error').count()) === 0, 'compact header without a photo-error panel');
+  check((await byId(page, 'trip-hero').count()) === 1 && (await byId(page, 'trip-cover-error').count()) === 0, 'header without a photo-error panel');
   await byId(page, 'trip-hero-fallback').waitFor();
   check(/days/.test(await text(page, 'trip-hero-dates')), 'header shows dates and length');
-  check((await page.locator('[data-testid="trip-dashboard"] [data-testid^="section-card-"]').count()) === 0, 'no checklist sections on the dashboard');
-  check((await byId(page, 'trip-quick-links').locator('[role="link"]').count()) === 6, 'exactly six shortcuts');
-  const weather = byId(page, 'trip-weather-section-toggle');
-  check((await weather.getAttribute('aria-expanded')) === 'false', 'weather starts folded');
-  await weather.click();
-  await page.waitForFunction(() => document.querySelector('[data-testid="trip-weather-section-toggle"]')?.getAttribute('aria-expanded') === 'true');
-  await weather.click();
-  await page.waitForFunction(() => document.querySelector('[data-testid="trip-weather-section-toggle"]')?.getAttribute('aria-expanded') === 'false');
-  check(true, 'weather expands inline and folds again');
+  check((await page.locator('[data-testid="trip-dashboard"] [data-testid^="section-card-"]').count()) === 0, 'no checklist sections on it');
+  check((await byId(page, 'next-step').count()) === 1, 'one “Do this next” card');
+  check((await byId(page, 'trip-rooms').locator('[data-testid^="room-"][role="button"]').count()) === 4, 'exactly four rooms');
   for (const [id, screen] of [
-    ['trip-calculator', 'calc-quick'],
-    ['trip-clothing', 'packing-category-screen'],
-    ['journal-open', 'journal-screen'],
-    ['trip-memories', 'memories-screen'],
+    ['room-plan', 'planner-screen'],
+    ['room-prepare', 'prepare-screen'],
+    ['room-money', 'calc-workspace'],
+    ['room-memories', 'memories-screen'],
     ['trip-group', 'group-trip-screen'],
-    ['trip-mine', 'my-trip-screen'],
   ]) {
     await page.goto(tripA);
     await byId(page, id).click();
     await byId(page, screen).waitFor({ timeout: 30_000 });
     check(page.url().includes(tripAId), `${id} opens this trip’s ${screen}`);
   }
-  await page.goto(tripA);
-  await byId(page, 'journey-button').click();
-  await page.waitForURL(/\/plan/);
-  check(page.url().includes(tripAId) && page.url().includes('navigation'), 'Start journey opens the journey view; nothing navigates by itself');
-  await page.goto(tripA);
-  await byId(page, 'open-checklist').click();
-  await byId(page, `checklist-trip-sections-${tripAId}`).waitFor();
-  check(true, 'Open preparation checklist opens this trip on the Checklist tab');
 
   setStep('offline: packing keeps working');
   await page.goto(`${tripB}/packing`);

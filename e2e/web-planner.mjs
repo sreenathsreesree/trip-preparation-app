@@ -10,7 +10,7 @@
 // explained route impact, rename from the place screen, use the Home and
 // trip-menu entry points, then restart the browser to check persistence.
 
-import { BASE, byId, check, expand, iso, launch, plannerAdd, plannerMove, dragRouteStop, run, setStep, shot, text, waitText, within } from './harness.mjs';
+import { BASE, byId, check, createTrip, dragRouteStop, expand, launch, plannerAdd, plannerMove, run, setStep, shot, text, waitText, within } from './harness.mjs';
 
 const now = new Date();
 const day = (d) => new Date(now.getFullYear(), now.getMonth() + 1, d);
@@ -39,24 +39,13 @@ await run('Planner test', async () => {
   let { context, page, errors, dialogs } = await launch();
 
   setStep('create a trip without destinations');
-  await page.goto(`${BASE}/trips/new`);
-  await byId(page, 'trip-name-input').waitFor({ timeout: 60_000 });
-  await byId(page, 'trip-name-input').fill('Kerala Road Trip');
-  await byId(page, 'category-leisure').click();
-  await shot(page, 'm5-01-create-basics');
-  await byId(page, 'wizard-next').click();
-  await byId(page, 'trip-calendar-next-month').click();
-  await byId(page, `calendar-day-${iso(day(10))}`).click();
-  await byId(page, `calendar-day-${iso(day(15))}`).click();
-  await byId(page, 'traveller-name-0').fill('Asha');
-  await byId(page, 'wizard-next').click();
-  await byId(page, 'transport-car').click();
-  await byId(page, 'wizard-create').click();
-  await byId(page, 'trip-created-start-planning').waitFor();
-  const tripUrl = page.url().split('?')[0];
-  check((await text(page, 'plan-summary')).includes('Start planning'), 'dashboard offers to start planning');
-  await shot(page, 'm5-02-dashboard-created');
-  await byId(page, 'trip-created-start-planning').getByText('Start planning', { exact: true }).click();
+  const { url: tripUrl } = await createTrip(page, { name: 'Kerala Road Trip', start: day(10), end: day(15) });
+  check((await byId(page, 'next-step-choose-place').count()) === 1 && (await text(page, 'room-plan-status')).length > 0, 'without a place, the green card asks for one first');
+  await shot(page, 'm5-02-home-created');
+  await byId(page, 'next-step-add-place').click();
+  await byId(page, 'plan-add').waitFor();
+  check(page.url().includes('/plan/add'), 'and its button opens Add a place');
+  await page.goto(`${tripUrl}/plan`);
   await byId(page, 'planner-empty').waitFor();
   await shot(page, 'm5-03-planner-empty');
   check(true, 'empty planner explains what to do');
@@ -68,8 +57,8 @@ await run('Planner test', async () => {
   await plannerAdd(page, 'Nearby Attraction A', { parent: 'Mattupetty Dam' });
   await plannerAdd(page, 'Athirappilly Waterfalls', { parent: 'Athirappilly', toggleRoute: true });
   await plannerAdd(page, 'Vazhachal Waterfalls', { parent: 'Athirappilly' });
-  await waitText(page, 'planner-screen', (v) => v.includes('2 main destinations · 8 places · 3 route stops'));
-  check(true, 'counts main destinations, places and route stops');
+  await waitText(page, 'planner-screen', (v) => v.includes('2 main places, 6 inside · 3 stops on the route'));
+  check(true, 'counts main places, places inside them and stops on the route');
   await page.waitForTimeout(300);
   await shot(page, 'm5-04-planner-tree');
   check(
@@ -105,7 +94,7 @@ await run('Planner test', async () => {
   await page.waitForTimeout(400);
   await shot(page, 'm5-05-node-actions');
   await byId(page, 'sheet-action-promote').click();
-  await waitText(page, 'planner-screen', (v) => v.includes('3 main destinations'));
+  await waitText(page, 'planner-screen', (v) => v.includes('3 main places'));
   check(
     (await destinationsOnDashboard(page, tripUrl)).includes('Munnar → Echo Point → Athirappilly'),
     'promoting adds a trip destination right after its old main destination',
@@ -168,7 +157,7 @@ await run('Planner test', async () => {
   await byId(page, 'plan-remove-options').waitFor();
   await shot(page, 'm5-08-remove-options');
   await byId(page, 'sheet-action-with-children').click();
-  await waitText(page, 'planner-screen', (v) => v.includes('1 main destination'));
+  await waitText(page, 'planner-screen', (v) => v.includes('1 main place,'));
   const removal = dialogs.at(-1) ?? '';
   check(
     removal.includes('Your route loses 2 stops') && removal.includes('Athirappilly Waterfalls') && removal.includes('no longer be one of this trip'),
@@ -190,9 +179,8 @@ await run('Planner test', async () => {
   await shot(page, 'm5-09-place');
   check((await destinationsOnDashboard(page, tripUrl)).includes('Munnar Hills'), 'renaming a main destination renames it everywhere');
 
-  setStep('entry points: trip menu, edit form and Home');
+  setStep('entry points: edit form and Home');
   await byId(page, 'trip-actions').click();
-  await byId(page, 'sheet-action-plan').waitFor();
   await byId(page, 'sheet-action-edit').click();
   await byId(page, 'destinations-planner-link').waitFor();
   check((await text(page, 'destinations-planner-link')).includes('Munnar Hills'), 'edit form shows planner destinations');
@@ -200,10 +188,10 @@ await run('Planner test', async () => {
   await byId(page, 'planner-screen').waitFor();
   check(true, 'edit form opens the planner');
   await page.goto(BASE);
-  await byId(page, 'home-continue-planning').waitFor();
-  check((await text(page, 'home-continue-planning')).includes('Kerala Road Trip'), 'Home offers to continue planning');
+  await byId(page, 'home-screen').waitFor();
+  check((await text(page, 'trip-name')) === 'Kerala Road Trip' && /place/.test(await text(page, 'room-plan-status')), 'Home opens on the trip and says how many places the plan has');
   await shot(page, 'm5-10-home');
-  await byId(page, 'home-continue-planning').click();
+  await byId(page, 'room-plan').click();
   await byId(page, 'planner-screen').waitFor();
   check(errors.length === 0, `no uncaught page errors (${errors.join(' | ') || 'none'})`);
   await context.close();

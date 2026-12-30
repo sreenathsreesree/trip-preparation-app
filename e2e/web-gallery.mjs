@@ -6,7 +6,7 @@
 //   npx expo export --platform web --output-dir dist && npm run e2e:gallery
 import { deflateSync } from 'node:zlib';
 
-import { BASE, byId, check, iso, launch, run, setStep, shot, text, waitText } from './harness.mjs';
+import { BASE, byId, check, createTrip as planTrip, launch, run, setStep, shot, waitText } from './harness.mjs';
 
 /** A real PNG of the given size (solid colour), so pixel dimensions can be checked end to end. */
 function png(width, height, rgb) {
@@ -47,21 +47,7 @@ const PHOTOS = [
   ...Array.from({ length: 12 }, (_, i) => ({ name: `p${i}.png`, w: 20, h: 20 })),
 ].map((p, i) => ({ ...p, buffer: png(p.w, p.h, [40 + i * 10, 120, 200 - i * 10]) }));
 
-async function createTrip(page, name) {
-  await page.goto(`${BASE}/trips/new`);
-  await byId(page, 'trip-name-input').waitFor({ timeout: 60_000 });
-  await byId(page, 'trip-name-input').fill(name);
-  await byId(page, 'category-mountains').click();
-  await byId(page, 'wizard-next').click();
-  await byId(page, 'trip-calendar-next-month').click();
-  await byId(page, `calendar-day-${iso(day(10))}`).click();
-  await byId(page, `calendar-day-${iso(day(14))}`).click();
-  await byId(page, 'wizard-next').click();
-  await byId(page, 'transport-car').click();
-  await byId(page, 'wizard-create').click();
-  await byId(page, 'trip-dashboard').waitFor();
-  return page.url().split('?')[0];
-}
+const createTrip = async (page, name) => (await planTrip(page, { name, start: day(10), end: day(14) })).url;
 
 /** Natural pixel size of the image the current viewer page shows. */
 const viewerImageSize = (page) =>
@@ -100,7 +86,7 @@ await run('Gallery test', async () => {
   await byId(page, 'journal-screen').waitFor();
 
   setStep('gallery grid grouped by trip');
-  await byId(page, 'journal-gallery').click();
+  await byId(page, 'journal-screen').getByTestId('segment-photos').click();
   await byId(page, 'gallery-grid').waitFor();
   check((await page.locator('[data-testid^="gallery-photo-"]:not([data-testid$="-cloud"])').count()) >= 9, 'thumbnail grid shows the photos');
   check((await page.getByText('Kerala Photos').count()) >= 1, 'grouped under the trip');
