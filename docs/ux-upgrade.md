@@ -2,6 +2,36 @@
 
 What changed, how it is built, and what still needs a real device or a deployment.
 
+## Simplified app: one trip, one next step, four rooms
+
+The current structure. It replaces the navigation described in the older sections below (Home cards,
+Trips and Checklists tabs, trip dashboard tiles, calculator trip list); what those screens could do
+moved, nothing was removed, and no stored data changed (no migration).
+
+| Before | Now |
+| --- | --- |
+| 5 tabs: Home, Trips, Inventory, Checklists, Profile | 3 tabs: **Trip**, **My gear**, **Profile** |
+| Home (many cards) and a separate trip dashboard | The same trip screen: photo, **Do this next**, four rooms |
+| Trips tab | Trip name ▾ → *All trips* (`/trips`), also new trip and join |
+| Checklists tab, Packing, Clothing, readiness summary | **Prepare** (`/trips/<id>/prepare`): total, must-do first, every list |
+| Checklists → Templates | My gear → *My saved lists* (`/templates`) |
+| Trip calculator (own trip list) | **Money** in the trip (`/calculator/<id>`) |
+| Weather on the dashboard | **Plan** → Weather |
+| Memories and Journey journal | **Memories** → Photos / Journal |
+| Group Trip, Share trip | People button → *Travel together* / *Invite people* |
+| My Trip | Prepare → *My private papers* |
+| Create trip: name, category, dates, travellers, transport, checklist | Three questions: Where, When, Who and how; the rest under *More choices* |
+
+- **Do this next** is a pure function (`src/features/trips/nextStep.ts`) of saved data only. Vehicle
+  checks are asked for from 7 days before, house tasks from the day before, packing the bag from 3
+  days before; when nothing is due it says *You are on track*.
+- **Room status lines** (`roomStatus.ts`) read the same stores as the rooms, so figures always match.
+- **First-time help:** a welcome screen without a trip, one hint per room shown once
+  (`user_preferences.tipsSeen`, on the device), and *Profile → How it works* at any time.
+- **Checked by** `npm run e2e:home` (one trip from 20 days before to after it ended, with the clock
+  moved), `npm run e2e:web` (welcome → three questions → Home → switcher) and unit tests of the
+  three pure modules.
+
 ## Invitation links
 - New links: `tripprep://join/<token>` (fixes the `tripprep:///join/…` links built by
   `Linking.createURL`), and — when `EXPO_PUBLIC_INVITE_HOST` is set at build time —

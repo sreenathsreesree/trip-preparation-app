@@ -38,16 +38,17 @@ npm start          # Expo dev server — press i (iOS), a (Android) or w (web)
 | `npm run test:cloud` | Supabase migrations, Row Level Security and sync functions against real Postgres (PGlite) |
 | `npm run check` | Typecheck, lint, Jest and the cloud tests |
 | `npm run build:web` | Static web export to `dist/` |
-| `npm run e2e:web` | Browser smoke test (trips, checklists, templates) against `dist/`, or a running server via `BASE_URL` (needs Playwright + Chromium installed separately) |
+| `npm run e2e:web` | Browser smoke test (trips, lists, saved lists, How it works) against `dist/`, or a running server via `BASE_URL` (needs Playwright + Chromium installed separately) |
+| `npm run e2e:home` | The Trip tab through one trip's whole life with the clock moved: must-do tasks, packing, departure day, stops, settling up, finishing, putting away (same requirements) |
 | `npm run e2e:inventory` | Browser test of inventory, packing, reservations, suggestions, shopping and luggage (same requirements) |
 | `npm run e2e:packing` | Browser test of two-level packing: category list and screens, adding (owned, suggested, trip-only, quick add), units, edit/remove, custom categories (create, rename, starter protection, reorder, delete), need to buy → bought → inventory → packed, covered suggestions, multi-trip reuse and offline use (same requirements) |
 | `npm run e2e:planner` | Browser test of the destination planner, route stops and its entry points (same requirements) |
 | `npm run e2e:auth` | Account routes in a build without Supabase configuration: guest-only, no sign-in control, protected account screen (same requirements) |
 | `npm run e2e:planner-reliability` | Planner offline (network cut) and with a 100-place plan, plus rapid taps (same requirements) |
 | `npm run e2e:planner-dnd` | Drag-and-drop tree, route and Navigation, journey legs, visited status, arrival permission denied, restart persistence (same requirements) |
-| `npm run e2e:calculator` | Trip calculator: trip selection, people, all split methods, personal vs group, currencies, debts and payments, budget and warnings, calculators, offline, restart (same requirements) |
+| `npm run e2e:calculator` | Money: people, all split methods, personal vs group, currencies, debts and payments, budget and warnings, calculators, offline, restart (same requirements) |
 | `npm run e2e:sharing` | Shared-trip screens in a build without the cloud: explainer, honest unavailable states, private journal entries, join links (same requirements) |
-| `npm run e2e:journal` | Journey Journal: entries with mood, place and photos, timeline with destination memories, validation, offline, delete confirmation, restart persistence (same requirements) |
+| `npm run e2e:journal` | Journal: entries with mood, place and photos, timeline with destination memories, validation, offline, delete confirmation, restart persistence (same requirements) |
 | `npm run e2e:destination` | Destination page tabs, location, notices, tasks, notes, memories, quick actions, saved & compare, restart persistence (same requirements) |
 | `npm run doctor` | `expo-doctor` (needs network access to Expo's API) |
 | `npm run build:android:dev` | EAS cloud build of the Android development APK (needs an Expo account) |
@@ -64,31 +65,47 @@ screenshots.
 
 ## Features
 
+**How the app is organised**
+
+- **Three tabs.** *Trip* (the trip that matters now), *My gear* (things you own, and saved lists)
+  and *Profile* (account, backup, privacy, *How it works*).
+- **Trip tab** — photo with the countdown, one green **Do this next** card and four rooms, each with
+  one line saying where it stands: **Plan** (places, route, navigation, weather), **Prepare**
+  (packing and every list), **Money** (expenses, splits, budget, fuel) and **Memories** (photos and
+  journal). The trip name opens the switcher (other trips, new trip, join, all trips); the people
+  button opens *Travel together*.
+- **Do this next** is worked out from what is saved on the phone (`features/trips/nextStep.ts`):
+  add the first place → must-do tasks that are due → packing list → pack in the last three days →
+  leave → next stop → settle up → photos → finish the trip. Tasks for the last days (vehicle checks,
+  locking the house) are not asked for weeks ahead.
+- **Which trip opens** (`features/trips/homeTrip.ts`): the one picked in this session, else the trip
+  happening now, else the next one, else the last one that ended.
+- **First time** — one welcome screen, then three questions. Each room shows a one-line hint once.
+
 **Trips**
 
-- **Create Trip flow** — three validated steps: name and category (destinations are planned right
-  after, in the planner — a trip can be saved before deciding them); dates (custom range calendar that behaves identically on iOS, Android and web) and named
-  travellers (adult/child); transport mode (Car, Bike, Train, Bus, Flight, Mixed) plus where the
-  checklist comes from (recommended starter checklist and/or your templates).
+- **Create Trip flow** — three questions: *Where* (one place is enough, or "Not decided yet"; it
+  becomes the first place in the plan), *When* (custom range calendar that behaves identically on
+  iOS, Android and web) and *Who and how* (named travellers, adult/child, and the transport mode).
+  The trip gets a name by itself ("Goa trip"); the kind of trip, ready-made lists and saved lists
+  are under *More choices*.
 - **Edit trips** — one prefilled form for name, dates, travellers (add, rename, switch adult/child,
   remove) and transport, with a link to the planner for destinations. Traveller ids are preserved,
   and editing details never touches destinations, the checklist or its ticks.
-- **Manage trips** — from the dashboard or a trip card's menu: duplicate (copies details and
-  checklist with nothing ticked), mark completed / reopen, archive / restore, and delete with an
-  explicit confirmation that lists what will be removed. The Trips tab groups **Active**,
-  **Done** and **Archived** trips; trips whose dates have passed are flagged with a prompt to
-  complete them.
+- **Manage trips** — from the ⋯ menu of a trip: copy (details and lists with nothing ticked), finish /
+  reopen, put away / bring back, and delete with an explicit confirmation that lists what will be
+  removed. *All trips* groups them into **Now**, **Done** and **Put away**.
 
 **Reusable checklist engine**
 
-- **Checklist templates** (Checklists → Templates): create, rename, describe, duplicate and delete;
+- **Saved lists** (My gear → My saved lists; `templates` in the code): create, rename, describe, duplicate and delete;
   organise them into sections; add, edit, delete and reorder tasks. Each task has a title,
   description, notes and a priority — **Essential**, **Recommended** or **Optional**.
-- **Reuse across trips** — apply templates when creating a trip or later with *Add from template*.
+- **Reuse across trips** — add saved lists when creating a trip or later with *Add a saved list* on Prepare.
   The trip gets its own copy, so completion is independent per trip and trips can be customised
-  freely. **Template edits never change existing trips**; re-applying a template only adds tasks
+  freely. **Changing a saved list never changes existing trips**; adding it again only adds tasks
   that are missing (matched by origin or title) and reports what was skipped.
-- **Save as template** turns any trip's checklist into a new template (structure and details, not
+- **Save these lists** (Prepare) turns a trip's lists into a new saved list (structure and details, not
   ticks).
 - **Trip checklists** use the same engine: manage sections (rename, reorder, add, delete), quick-add
   tasks with a priority, edit details, move tasks between sections, reorder, tick, swipe to delete.
@@ -98,15 +115,13 @@ screenshots.
 
 **Readiness**
 
-- **Departure readiness vs task completion** — readiness counts essential + recommended tasks only
-  (optional tasks never block it); completion counts every task. Percentages never round up to 100%
-  before everything is done.
-- **Departure status** — *Not ready to depart* while any essential task is open, *Ready to depart*
-  once all essentials are done, *Fully prepared* when recommended tasks are done too.
-- **Open essentials are highlighted** on the dashboard (tickable in place), on section cards and in
-  section lists; section-level progress everywhere; updates instantly when tasks change.
+- **One screen, one number** — *Prepare* shows how much is done across every list and the packing,
+  the first five must-do tasks (tickable in place), then every list with its own progress.
+  Percentages never round up to 100% before everything is done.
+- **Priorities** — *Essential* tasks come first and drive the *Do this next* card; recommended and
+  optional ones never block it.
 
-**Personal inventory** (Inventory tab)
+**Personal inventory** (My gear tab)
 
 - **Inventory items are your belongings**, recorded once and reused on every trip: name, description,
   picture, brand, model, quantity, weight, condition and storage location. Create, edit, duplicate,
@@ -125,15 +140,15 @@ screenshots.
   the category icon. Illustrations are generic icons and are labelled "not a photo"; no product photo
   is ever assigned automatically. Photos are copied into the app's private storage on the device.
 
-**Packing** (trip dashboard → Packing)
+**Packing** (Prepare → Packing)
 
 - **Two levels: categories, then items.** The Items tab lists every category of the trip with its
   icon, item count, packed count and progress; categories with items come first, empty ones are
   compact rows with *Add items*, and items whose category was deleted appear under *Uncategorised*.
   Tapping a category opens its own screen with progress, subcategory and traveller filters and the
   items. On an item, the **checkbox** toggles packed; the row itself opens nothing; the **⋯ menu**
-  offers *Edit*, *Need to buy* (then *Mark as bought*, *Add to My Inventory*) and *Remove*.
-- **One shared category list** for My Inventory and trip packing (per user, reusable on every trip,
+  offers *Edit*, *Need to buy* (then *Mark as bought*, *Add to My gear*) and *Remove*.
+- **One shared category list** for My gear and trip packing (per user, reusable on every trip,
   ready for account sync). Starter categories can be renamed, recoloured and reordered but not
   deleted; your own categories (name, icon, colour, optional description, order) can also be deleted
   — inventory items and trip items are never deleted with them. *Travel accessories* is where
@@ -141,7 +156,7 @@ screenshots.
 - **Adding items** (from a category): things you own in that category first (with how many are free
   for the trip's dates; damaged or lent-out items cannot be picked), other owned items while
   searching (they keep their own category), default suggestions for the category, and *Create …* for
-  a trip-only item that never touches My Inventory. Each category screen also offers one-tap *Quick
+  a trip-only item that never touches My gear. Each category screen also offers one-tap *Quick
   add* chips for owned items and suggestions not yet on the list. Nothing is added automatically and
   new items always start unpacked.
 - **Packing entries are trip-specific decisions.** An entry may point at an inventory item but owns
@@ -166,7 +181,7 @@ screenshots.
   on your list* group; accepting or *Link all* links them instead of duplicating. *Check for
   changes* previews what regenerating would change (new, updated, no longer suggested, skipped) and
   applies only after you confirm; your list, quantities and skipped suggestions are preserved.
-- **Shopping list** — per trip and across trips (Inventory → Shopping list): add items or send
+- **Shopping list** — per trip and across trips (My gear → Things to buy): add items or send
   suggestions, or choose *Need to buy* on an item of the packing list (linked to that item; one
   shopping entry per item); mark them purchased, already owned, borrowing or skipped; then add a
   purchase to the inventory (which also links the packing item to it) and/or the trip's list (never
@@ -174,8 +189,8 @@ screenshots.
 
 **Everything else**
 
-- Tabs: Home (next-trip hero, countdown, stats incl. open essentials), Trips, Inventory, Checklists
-  (upcoming trips and templates) and Profile (on-device storage stats, schema version, app version).
+- Profile: *How it works*, account and backup, photos of all trips, on-device storage stats, schema
+  and app version, noted problems.
 - Loading, empty, error (with retry) and confirmation states throughout; a root error boundary.
 
 ## Architecture
@@ -184,13 +199,15 @@ screenshots.
 src/
   app/                    Expo Router routes only — thin files that render feature screens
     _layout.tsx           Fonts, splash, DB bootstrap, gesture/safe-area/theme providers, Stack
-    (tabs)/               Home, Trips, Inventory, Checklists, Profile + custom tab bar
+    (tabs)/               Trip (home), My gear, Profile + custom tab bar
+    how-it-works.tsx      What each part is for
+    trips/index.tsx       All trips
     trips/new.tsx         Create Trip flow (modal)
-    trips/[tripId]/       Dashboard, edit, sections (manage + [sectionId]), tasks/[taskId],
+    trips/[tripId]/       Trip home, prepare, edit, sections (manage + [sectionId]), tasks/[taskId],
                           templates (apply), save-template, packing (index, category/, add, entry/, bag/)
     inventory/            item (new, [itemId], [itemId]/edit), category/[categoryId],
                           categories (index, new, [categoryId]), shopping
-    templates/            new, [templateId] (editor, edit, sections, tasks/[taskId])
+    templates/            Saved lists: index, new, [templateId] (editor, edit, sections, tasks/[taskId])
   components/
     ui/                   Design-system primitives (AppText, Button, Card, TextField, …)
     layout/               Screen, ScreenHeader, TopoBackdrop
@@ -208,7 +225,7 @@ src/
     inventory/            Inventory model, repository, store, screens and views
     packing/              Packing entries, luggage, reservations, recommendation rules, purchases,
                           preferences: models, repositories, store, screens
-    home/ profile/
+    home/ help/ profile/  Welcome and Home, first-time hints and How it works, Profile
   lib/                    Dates, ids, haptics, confirm dialog, errors, image storage
   theme/                  Colour, typography, spacing/radii tokens, navigation theme
 test/                     Node SQLite adapter and fixtures used by tests
@@ -305,20 +322,19 @@ The topographic contour artwork (`assets/images/topo-pattern.svg`) is generated 
 Android adaptive/monochrome icon layers, splash image and favicon are generated by
 `node scripts/generate-app-icons.mjs` (requires Playwright).
 
-**Destination planner** (trip → *Plan destinations*; also from the dashboard card, right after
-creating a trip, and Home's *Continue planning*)
+**Plan** (trip → *Plan*)
 
 - **One destination system** — the planner's main destinations are the trip's destinations on trip
   cards, route text and packing suggestions. Places nested inside them (as deep as needed) are for
   organising only.
-- **Destinations tab** — an expandable tree up to 12 levels deep with *Add place* at every level.
+- **Places tab** — an expandable tree up to 12 levels deep with *Add a place* at every level.
   Drag the handle to reorder, drop onto a place to nest it, next to a main destination to promote
   it, or anywhere else to move it between parents (cycles and over-deep moves are refused). Also
   rename, notes, move screen and remove (keeping or removing what is inside).
 - **Route tab** — an explicitly ordered list of stops, reordered by drag-and-drop and renumbered;
   visited stops move to a collapsible *Completed* section with undo and progress. Hierarchy changes
   never alter it.
-- **Navigation tab** — an independent list (own order and nesting) of places to navigate to:
+- **Navigate tab** — an independent list (own order and nesting) of places to navigate to:
   per-place Google Maps directions and whole-journey directions (up to 10 places in one Google Maps
   app route on Android, labelled linked legs beyond that or in a browser), never dropping a stop;
   visited places are skipped.
@@ -337,7 +353,7 @@ creating a trip, and Home's *Continue planning*)
   app says "not set up" and never shows sample data. See
   [docs/destination-planner.md](docs/destination-planner.md) and `server/places-proxy/`.
 
-**Journey Journal** (trip dashboard → *Journey journal*)
+**Journal** (trip → *Memories* → *Journal*)
 
 - Day-by-day entries with title, text, mood, an optional destination and photos; a timeline grouped
   by trip day that also shows destination memories. Private, on the device, works offline.
@@ -348,7 +364,7 @@ creating a trip, and Home's *Continue planning*)
   Google Cloud plus `EXPO_PUBLIC_GOOGLE_DRIVE_ENABLED=true`; until then the journal says Drive isn't
   set up. See [docs/journal-sharing-expenses.md](docs/journal-sharing-expenses.md).
 
-**Shared trips** (trip menu → *Share trip*; needs sign-in and the pending cloud migration)
+**Shared trips** (trip → people button, or menu → *Invite people*; needs sign-in and the pending cloud migration)
 
 - Invite people by link to edit or view; owner manages roles, removes members, transfers ownership.
 - Private by default: members see only the trip's name and dates, the member list and journal
@@ -357,7 +373,7 @@ creating a trip, and Home's *Continue planning*)
 - Until the migration in `supabase/pending/` is approved and deployed, the app says sharing isn't
   available.
 
-**Trip calculator** (Home → *Trip calculator*, or the trip menu)
+**Money** (trip → *Money*)
 
 - Each trip has its own workspace: group expenses split equally, by exact amounts, percentages or
   shares; personal expenses that stay private and never affect balances; custom categories.

@@ -213,7 +213,7 @@ Live sharing is untested end to end until the migration is deployed.
 
 ### Phase M — as built
 
-**Entry points:** Home → *Trip calculator* (trip list, active trip first and highlighted: happening
+**Entry point now:** the trip's *Money* room (the trip list below no longer exists). Originally: Home → *Trip calculator* (trip list, active trip first and highlighted: happening
 now, else the next upcoming, else the most recent), trip menu → *Trip calculator*. Each trip has its
 own workspace at `/calculator/[tripId]` with tabs *Expenses*, *Balances*, *Budget*, *Tools* (see the
 upgrade below for the current sections).
@@ -266,7 +266,7 @@ different currencies are never combined. The "today" warnings use the device's d
 
 ### Trip Calculator upgrade (Nov 2026, local schema v16)
 
-**Entry:** every trip dashboard has a **Calculator** tile (quick links) that opens the trip's
+**Entry now:** *Money → Calculator*. Originally: every trip dashboard has a **Calculator** tile (quick links) that opens the trip's
 workspace on the calculator; Home and the trip menu still open the same workspace. One screen holds
 the sections *Calculator*, *Expenses*, *Overview*, *Split & settle* (the former Balances),
 *Budget* and *Travel tools*, switched with chips (no extra screens).

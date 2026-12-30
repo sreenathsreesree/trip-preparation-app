@@ -142,15 +142,15 @@ Device / Android version: ________ · Build: ________ · Date: ________
 | 8 | Tick, add and swipe-to-delete checklist items; haptic ticks are felt | |
 | 9 | Force-stop the app (Settings → Apps → Trip Prep → Force stop), reopen: trip and ticks still there | |
 | 10 | Reboot the phone, reopen: data still there | |
-| 11 | Back on a non-Home tab goes to Home; back on Home leaves the app | |
+| 11 | Back on another tab goes to Trip; back on Trip leaves the app | |
 | 12 | Delete trip → confirmation dialog → returns to an empty Trips list | |
 | 13 | Profile shows trip/task/template counts and `Database schema v2` | |
 | 14 | Edit a trip: add/reorder/remove stops and travellers; checklist ticks unchanged afterwards | |
-| 15 | Trip menu (⋯): duplicate, mark completed, archive, restore; Trips tab shows Active / Done / Archived | |
+| 15 | Trip menu (⋯): copy, finish, put away, bring back; trip name ▾ → All trips shows Now / Done / Put away | |
 | 16 | Hardware/gesture back closes the trip menu sheet without running an action | |
 | 17 | Create a template, add sections and tasks with priorities, apply it to a trip; edit the template and confirm the trip is unchanged | |
 | 18 | Task editor: the keyboard does not cover the Description/Notes fields or the Save button | |
-| 19 | Tick all essential tasks: dashboard switches from "Not ready to depart" to "Ready to depart" | |
+| 19 | Tick must-do tasks with *Mark done* on the green card: it moves to the next one by itself, and Prepare counts it | |
 | 20 | Profile shows `Database schema v3` and an inventory item count; existing trips and ticks survived the upgrade | |
 | 21 | Inventory → Add item → **Take photo**: camera permission prompt appears once; after allowing, the photo (cropped square) shows on the item | |
 | 22 | **Choose photo** opens the system photo picker without a storage permission prompt | |
@@ -163,12 +163,12 @@ Device / Android version: ________ · Build: ________ · Date: ________
 | 29 | Buy tab: mark purchased → add to inventory → add to trip (arrives unpacked) | |
 | 30 | Bags: add a cabin bag, choose its contents, weight estimate shown only from known weights | |
 | 31 | Hardware/gesture back closes packing modals (add, entry, bag) and action sheets without saving | |
-| 32 | Create a trip without destinations; dashboard offers *Start planning*; planner shows the empty state | |
-| 33 | Add main destinations and nested places; the dashboard/trip card route shows only main destinations | |
+| 32 | Create a trip with *Not decided yet*; the green card says *Add where you are going*; Plan shows the empty state | |
+| 33 | Add main destinations and nested places; the trip photo and trip card show only main destinations | |
 | 34 | Promote, move, reorder and remove places; the Route screen order only changes through its own controls | |
 | 35 | Removing a place that is a route stop explains which stops leave the route before confirming | |
-| 36 | Home shows *Continue planning* for the last planned trip; force-stop and reopen keeps the whole plan | |
-| 37 | **Airplane mode on**, then: open a trip's planner from Home *Continue planning* and from the trip dashboard | |
+| 36 | Home → Plan says how many places there are; force-stop and reopen keeps the whole plan | |
+| 37 | **Airplane mode on**, then: open a trip's Plan from Home | |
 | 38 | Still offline: add main destinations and places three levels deep, rename one, add notes | |
 | 39 | Still offline: promote, move into another place, reorder main destinations, remove a place keeping its contents | |
 | 40 | Still offline: Route screen — add, reorder and remove stops; open a saved place's details | |

@@ -11,7 +11,7 @@ proxy is configured (part B).
 | Place | `places` | A place chosen from a provider (Google) or typed by hand. Shared by all trips; one row per provider Place ID, so a saved place is reused, never duplicated. Provider fields are a time-limited cache (`fetched_at`). |
 | Plan node | `trip_plan_nodes` | The trip's organisational hierarchy. `parent_id` nests nodes to any practical depth (12 levels); `position` orders siblings. A place appears at most once per trip (unique index). `name` and `notes` are the user's own and always work offline. |
 | Route stop | `trip_route_stops` | An explicitly selected, ordered list of nodes to travel through. Nesting never implies routing. A node is a stop at most once. |
-| Planner recency | `trips.planner_opened_at` | Home's "continue planning" shortcut. |
+| Planner recency | `trips.planner_opened_at` | Kept up to date; no screen reads it at present. |
 
 **One destination system.** The planner's main destinations (top-level nodes) *are* the trip's
 destinations. After every planner change, inside the same transaction,
@@ -183,7 +183,7 @@ come only from a live provider (with its source) or from the user.
 
 ## Reliability (part F)
 
-- **No network dependency.** The planner, place details, route and Home's *Continue planning* use
+- **No network dependency.** The planner, place details, route and Home use
   only the on-device database. Google is reached only through the explicit *Open in Google Maps*
   link. Verified in the browser with the network cut (`e2e/web-planner-reliability.mjs`). On web,
   Expo Router loads each screen's code on first visit, so a never-opened screen needs a connection
