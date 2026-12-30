@@ -3,6 +3,8 @@ import { create } from 'zustand';
 
 import type { ISODate } from '@/lib/dates';
 
+import type { PlaceDetails } from '../places/provider';
+
 import { TRIP_LIMITS } from './validation';
 import type { Trip, TravellerKind } from './model';
 import {
@@ -15,22 +17,22 @@ import {
 
 export const CREATE_TRIP_STEPS = [
   {
-    key: 'basics',
-    title: 'What kind of trip?',
-    subtitle: 'Name it and pick the kind of trip. You plan the destinations next, in the planner.',
-    fields: ['name', 'category'],
+    key: 'where',
+    title: 'Where are you going?',
+    subtitle: 'One place is enough to start. You can add more any time.',
+    fields: [],
   },
   {
     key: 'when',
-    title: 'When and who?',
-    subtitle: 'Pick your travel dates and who is coming along.',
-    fields: ['startDate', 'endDate', 'travellers'],
+    title: 'When?',
+    subtitle: 'Tap the day you leave, then the day you come back.',
+    fields: ['startDate', 'endDate'],
   },
   {
-    key: 'how',
-    title: 'How are you travelling?',
-    subtitle: 'Your transport shapes the documents and vehicle checks you need.',
-    fields: ['transportMode'],
+    key: 'who',
+    title: 'Who is coming, and how?',
+    subtitle: 'Your lists are made from this.',
+    fields: ['travellers', 'transportMode', 'name', 'category'],
   },
 ] as const satisfies readonly {
   key: string;
@@ -39,7 +41,7 @@ export const CREATE_TRIP_STEPS = [
   fields: readonly TripDraftField[];
 }[];
 
-export const ALL_TRIP_FIELDS: readonly TripDraftField[] = CREATE_TRIP_STEPS.flatMap((step) => step.fields);
+export const ALL_TRIP_FIELDS: readonly TripDraftField[] = ['name', 'category', 'startDate', 'endDate', 'travellers', 'transportMode'];
 
 let keySequence = 0;
 /** Stable React key for a new, unsaved row. */
@@ -55,7 +57,8 @@ export function blankDraft(): TripDraft {
     endDate: null,
     travellers: [{ key: newRowKey(), name: 'Me', kind: 'adult' }],
     transportMode: null,
-    category: null,
+    // Only changes a few packing ideas; "More choices" has the others.
+    category: 'leisure',
   };
 }
 
@@ -70,6 +73,9 @@ interface TripDraftState {
   step: number;
   withStarterChecklist: boolean;
   templateIds: string[];
+  /** First place of a new trip: the typed text and, when picked from the search, its map location. */
+  placeText: string;
+  place: PlaceDetails | null;
   /** Fields whose errors should be visible (touched or step submitted). */
   revealed: Partial<Record<TripDraftField, true>>;
   startCreate: (today: ISODate) => void;
@@ -79,6 +85,8 @@ interface TripDraftState {
   addTraveller: () => void;
   updateTraveller: (key: string, patch: Partial<Pick<DraftTraveller, 'name' | 'kind'>>) => void;
   removeTraveller: (key: string) => void;
+  setPlaceText: (text: string) => void;
+  pickPlace: (place: PlaceDetails | null) => void;
   setWithStarterChecklist: (value: boolean) => void;
   toggleTemplate: (templateId: string) => void;
   reveal: (fields: readonly TripDraftField[]) => void;
@@ -97,6 +105,8 @@ export const useTripDraftStore = accountScoped(create<TripDraftState>()((set) =>
     step: 0,
     withStarterChecklist: true,
     templateIds: [],
+    placeText: '',
+    place: null,
     revealed: {},
 
     startCreate(today) {
@@ -108,6 +118,8 @@ export const useTripDraftStore = accountScoped(create<TripDraftState>()((set) =>
         step: 0,
         withStarterChecklist: true,
         templateIds: [],
+        placeText: '',
+        place: null,
         revealed: {},
       });
     },
@@ -121,6 +133,8 @@ export const useTripDraftStore = accountScoped(create<TripDraftState>()((set) =>
         step: 0,
         withStarterChecklist: false,
         templateIds: [],
+        placeText: '',
+        place: null,
         revealed: {},
       });
     },
@@ -157,6 +171,14 @@ export const useTripDraftStore = accountScoped(create<TripDraftState>()((set) =>
       patchDraft((draft) =>
         draft.travellers.length <= 1 ? {} : { travellers: draft.travellers.filter((t) => t.key !== key) },
       );
+    },
+
+    setPlaceText(text) {
+      set({ placeText: text });
+    },
+
+    pickPlace(place) {
+      set((state) => ({ place, placeText: place ? place.name : state.placeText }));
     },
 
     setWithStarterChecklist(value) {

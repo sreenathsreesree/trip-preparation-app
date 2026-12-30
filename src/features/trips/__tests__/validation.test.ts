@@ -4,6 +4,8 @@ import {
   draftToTripInput,
   editMinStartDate,
   pickErrors,
+  suggestedTripName,
+  TRIP_LIMITS,
   tripToDraft,
   validateTripDraft,
   type TripDraft,
@@ -33,8 +35,17 @@ describe('validateTripDraft', () => {
   it('reports every missing field on a blank draft', () => {
     const errors = validateTripDraft({ ...blankDraft(), travellers: [] }, create);
     expect(Object.keys(errors).sort()).toEqual(
-      ['category', 'endDate', 'name', 'startDate', 'transportMode', 'travellers'].sort(),
+      ['endDate', 'name', 'startDate', 'transportMode', 'travellers'].sort(),
     );
+    expect(validateTripDraft({ ...valid, category: null }, create).category).toBeDefined();
+  });
+
+  it('names a trip after its first place when the name is left blank', () => {
+    expect(suggestedTripName(' Goa ')).toBe('Goa trip');
+    expect(suggestedTripName('')).toBe('My trip');
+    const long = suggestedTripName('A very long place name that goes on '.repeat(4));
+    expect(long.length).toBeLessThanOrEqual(TRIP_LIMITS.nameMax);
+    expect(validateTripDraft({ ...valid, name: long }, create)).toEqual({});
   });
 
   it('does not ask for destinations (they are planned in the planner)', () => {

@@ -126,7 +126,7 @@ function Body({ trip, categoryKey, initialTraveller }: { trip: TripSummary; cate
     const ok = await confirmAction({
       title: `Remove “${entry.name}”?`,
       message: entry.inventoryItemId
-        ? 'It is removed from this trip only. The item stays in My Inventory.'
+        ? 'It is removed from this trip only. The item stays in My gear.'
         : 'It is removed from this trip.',
       confirmLabel: 'Remove',
       destructive: true,
@@ -165,14 +165,14 @@ function Body({ trip, categoryKey, initialTraveller }: { trip: TripSummary; cate
           ? [
               {
                 key: 'keep',
-                label: 'Add to My Inventory',
+                label: 'Add to My gear',
                 description: 'Keep it for future trips',
                 icon: 'archive-plus-outline',
                 onPress: () =>
                   run(async () => {
                     await store().purchaseToInventory(trip.id, purchase.id);
-                    setInfo(`${menuFor.name} is now in My Inventory.`);
-                  }, 'Could not add it to your inventory.'),
+                    setInfo(`${menuFor.name} is now in My gear.`);
+                  }, 'Could not add it to My gear.'),
               },
             ]
           : [];
@@ -326,7 +326,7 @@ function Body({ trip, categoryKey, initialTraveller }: { trip: TripSummary; cate
               />
             </View>
             <AppText variant="caption" tone="textMuted">
-              Groups are shared with My Inventory, so they are ready on your next trip too. Deleting a group never deletes items.
+              Groups are shared with My gear, so they are ready on your next trip too. Deleting a group never deletes items.
             </AppText>
           </View>
         </Collapsible>
@@ -445,7 +445,7 @@ function Body({ trip, categoryKey, initialTraveller }: { trip: TripSummary; cate
             </View>
           ) : null}
           <AppText variant="caption" tone="textMuted">
-            Archive icon: you own it (from My Inventory). Plus: a suggestion just for this trip. Use Add item to search,
+            Archive icon: you own it (from My gear). Plus: a suggestion just for this trip. Use Add item to search,
             set quantities or create your own.
           </AppText>
         </View>

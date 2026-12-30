@@ -18,7 +18,9 @@ import { GalleryThumb } from '../journal/gallery/GalleryThumb';
 import { PhotoViewer } from '../journal/gallery/PhotoViewer';
 import { COMPANION_LIMITS } from '../planner/companion';
 import { usePlannerStore, useTripPlan } from '../planner/plannerStore';
+import { RoomTip } from '../help/RoomTip';
 import { useTrip } from '../trips/hooks';
+import { MemoriesSwitch } from './MemoriesSwitch';
 import { groupByDay, groupByPlace, type PhotoGroup } from './grouping';
 import { ALBUM_LIMITS, type MemoryAlbum, type PhotoNote } from './memoriesRepository';
 
@@ -212,8 +214,15 @@ export function MemoriesScreen({ tripId }: { tripId: string | undefined }) {
       />
 
       {!album ? (
+        <>
+          <RoomTip id="memories" text="Photos you add to a place show up here by place and by day. Journal is for a few lines about each day." />
+          <MemoriesSwitch tripId={tripId} value="photos" />
+        </>
+      ) : null}
+
+      {!album ? (
         <SegmentedControl<Mode>
-          accessibilityLabel="Show memories"
+          accessibilityLabel="Group photos"
           value={mode}
           onChange={(m) => {
             setMode(m);
@@ -229,7 +238,7 @@ export function MemoriesScreen({ tripId }: { tripId: string | undefined }) {
       ) : null}
 
       <View style={styles.actions}>
-        <Button label="Add photos" icon="image-plus" size="sm" onPress={() => (destinations.length ? setSheet('destination') : setError('Add a destination to your plan first — photos are kept in its folder.'))} testID="memories-add" />
+        <Button label="Add photos" icon="image-plus" size="sm" onPress={() => (destinations.length ? setSheet('destination') : setError('Add a place in Plan first. Photos are kept with their place.'))} testID="memories-add" />
         {mode !== 'albums' || album ? (
           <Button
             label={selecting ? 'Done' : 'Select'}
@@ -397,7 +406,7 @@ export function MemoriesScreen({ tripId }: { tripId: string | undefined }) {
           )}
         </View>
       ) : photos.length === 0 && !album ? (
-        <EmptyState icon="image-multiple-outline" title="No photos yet" message="Add photos to a destination's folder, or to journal entries." testID="memories-empty" />
+        <EmptyState icon="image-multiple-outline" title="No photos yet" message="Add photos to a place, or to a journal entry." testID="memories-empty" />
       ) : (
         <View style={styles.group} onLayout={(e) => setWidth(e.nativeEvent.layout.width)} testID="gallery-grid">
           {groups.map((g, gi) => (

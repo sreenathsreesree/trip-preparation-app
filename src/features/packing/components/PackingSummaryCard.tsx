@@ -41,7 +41,7 @@ export function PackingSummaryCard({ tripId }: { tripId: string }) {
           <AppText variant="title">Packing</AppText>
           <AppText variant="caption" tone="textMuted">
             {progress.entries === 0
-              ? 'Nothing on the list yet — add from your inventory or get suggestions'
+              ? 'Nothing on the list yet — add from My gear or get suggestions'
               : `${progress.packedUnits} of ${progress.units} packed`}
           </AppText>
         </View>

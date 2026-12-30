@@ -103,7 +103,7 @@ export function EntryRow({
             </AppText>
             {entry.inventoryItemId ? (
               <AppText variant="caption" tone="textMuted">
-                · From inventory
+                · From My gear
               </AppText>
             ) : (
               <AppText variant="caption" tone="textMuted">
@@ -297,8 +297,8 @@ export function SuggestionCard({
   const ownedText = owned
     ? owned.availability !== 'available'
       ? `You own “${owned.name}” but it is marked ${owned.availability === 'damaged' ? 'damaged' : 'lent out'}`
-      : `From your inventory: ${owned.name}`
-    : 'Not in your inventory';
+      : `From My gear: ${owned.name}`
+    : 'Not in My gear';
   return (
     <View style={styles.suggestion} testID={`suggestion-${r.key}`}>
       <View style={styles.suggestionTop}>
@@ -454,7 +454,7 @@ export function PurchaseRow({
 }) {
   const meta = PURCHASE_STATUS_META[purchase.status];
   const links = [
-    purchase.inventoryItemId ? 'In inventory' : '',
+    purchase.inventoryItemId ? 'In My gear' : '',
     purchase.packingEntryId ? 'On packing list' : '',
   ].filter(Boolean);
   return (
@@ -490,7 +490,7 @@ export function PackingStatusLine({ confirmed }: { confirmed: boolean }) {
     <View style={styles.statusLine}>
       <Icon name={confirmed ? 'calendar-lock' : 'pencil-outline'} tone={confirmed ? 'accent' : 'warning'} size={18} />
       <AppText variant="captionStrong" tone={confirmed ? 'accent' : 'warning'}>
-        {confirmed ? 'Confirmed · inventory reserved for these dates' : 'Draft · nothing reserved yet'}
+        {confirmed ? 'Confirmed · your things are kept for these dates' : 'Draft · nothing reserved yet'}
       </AppText>
     </View>
   );

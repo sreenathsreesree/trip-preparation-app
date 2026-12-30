@@ -17,7 +17,8 @@ import { ALL_TRIP_FIELDS, useTripDraftStore } from '../tripDraftStore';
 import { useTripsStore } from '../tripsStore';
 import { draftFingerprint, draftToTripInput, hasErrors, pickErrors, tripToDraft, validateTripDraft, type TripDraftField } from '../validation';
 import { BasicsStep } from './create/BasicsStep';
-import { EditChecklistNote, TransportPicker } from './create/HowStep';
+import { TravellersEditor } from './create/RowEditors';
+import { TransportPicker } from './create/TransportPicker';
 import { WhenStep } from './create/WhenStep';
 
 function EditForm({ trip }: { trip: TripSummary }) {
@@ -85,15 +86,16 @@ function EditForm({ trip }: { trip: TripSummary }) {
       }
     >
       <ScreenHeader showBack backIcon="close" eyebrow="Edit trip" title={trip.name} />
-      <EditChecklistNote />
+      <Notice tone="info" title="Your lists stay as they are" message="Changing these details never adds, removes or unticks anything." />
 
       <SectionHeader title="Basics" />
       <BasicsStep errors={visibleErrors} />
 
-      <SectionHeader title="Dates and travellers" />
+      <SectionHeader title="Dates" />
       <WhenStep errors={visibleErrors} />
 
-      <SectionHeader title="Transport" />
+      <SectionHeader title="People and transport" />
+      <TravellersEditor errors={visibleErrors} />
       <TransportPicker errors={visibleErrors} />
 
       {showErrors ? (

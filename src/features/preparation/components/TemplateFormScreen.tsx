@@ -38,9 +38,9 @@ function Form({
   const errors = validateTemplateInput(input);
 
   const copy = {
-    create: { eyebrow: 'New template', title: 'Create a checklist template', cta: 'Create template' },
-    edit: { eyebrow: 'Template', title: 'Edit details', cta: 'Save changes' },
-    fromTrip: { eyebrow: context ?? 'Trip', title: 'Save as template', cta: 'Save template' },
+    create: { eyebrow: 'My saved lists', title: 'New list', cta: 'Create list' },
+    edit: { eyebrow: 'Saved list', title: 'Edit details', cta: 'Save changes' },
+    fromTrip: { eyebrow: context ?? 'Trip', title: 'Save these lists', cta: 'Save' },
   }[mode.kind];
 
   const leave = useUnsavedChanges(useChanged(input));
@@ -67,7 +67,7 @@ function Form({
       leave();
       router.replace({ pathname: '/templates/[templateId]', params: { templateId: saved.id } });
     } catch (err) {
-      setError(toErrorMessage(err, 'Could not save the template.'));
+      setError(toErrorMessage(err, 'Could not save the list.'));
       setSaving(false);
     }
   }
@@ -94,11 +94,11 @@ function Form({
         <Notice
           tone="info"
           title="Copies this trip's sections and tasks"
-          message="Titles, descriptions, notes and priorities are saved; ticks are not. Later changes to either the trip or the template stay separate."
+          message="Titles, descriptions, notes and priorities are saved; ticks are not. Later changes to either the trip or the saved list stay separate."
         />
       ) : null}
       <TextField
-        label="Template name"
+        label="List name"
         placeholder="e.g. Himalayan trek kit"
         value={input.name}
         onChangeText={(name) => setInput((current) => ({ ...current, name }))}
@@ -141,11 +141,11 @@ export function EditTemplateScreen({ templateId }: { templateId: string | undefi
   }
   return (
     <Screen bottomInset>
-      <ScreenHeader showBack backIcon="close" title="Edit template" />
+      <ScreenHeader showBack backIcon="close" title="Edit saved list" />
       {status === 'ready' ? (
-        <EmptyState icon="file-question-outline" title="Template not found" message="It may have been deleted." />
+        <EmptyState icon="file-question-outline" title="Saved list not found" message="It may have been deleted." />
       ) : (
-        <LoadingState label="Loading template…" />
+        <LoadingState label="Loading saved list…" />
       )}
     </Screen>
   );
@@ -164,7 +164,7 @@ export function SaveTripAsTemplateScreen({ tripId }: { tripId: string | undefine
   }
   return (
     <Screen bottomInset>
-      <ScreenHeader showBack backIcon="close" title="Save as template" />
+      <ScreenHeader showBack backIcon="close" title="Save these lists" />
       {status === 'ready' ? (
         <EmptyState icon="map-marker-question-outline" title="Trip not found" message="It may have been deleted." />
       ) : (

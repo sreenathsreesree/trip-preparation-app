@@ -8,6 +8,7 @@ import { AppText, Button, Card, EmptyState, ErrorState, Icon, LoadingState, Tag 
 import { colors, radii, spacing } from '@/theme';
 
 import { usePlannerStore, useTripPlan } from '../planner/plannerStore';
+import { MemoriesSwitch } from '../memories/MemoriesSwitch';
 import { useTrip } from '../trips/hooks';
 import type { TripSummary } from '../trips/model';
 import { DriveCard } from './components/DriveCard';
@@ -135,16 +136,9 @@ function Journal({ trip }: { trip: TripSummary }) {
 
   return (
     <Screen testID="journal-screen" bottomInset onRefresh={() => void useJournalStore.getState().load(trip.id)}>
-      <ScreenHeader showBack eyebrow={trip.name} title="Journey journal" subtitle={count === 0 ? 'Your story of this trip' : `${count} ${count === 1 ? 'entry' : 'entries'}`} />
+      <ScreenHeader showBack eyebrow={trip.name} title="Memories" subtitle={count === 0 ? 'Your story of this trip' : `${count} ${count === 1 ? 'entry' : 'entries'} in the journal`} />
+      <MemoriesSwitch tripId={trip.id} value="journal" />
       <Button label="New entry" icon="pencil-plus-outline" onPress={newEntry} fullWidth testID="journal-new" />
-      <Button
-        label="Photo gallery"
-        icon="image-multiple-outline"
-        variant="secondary"
-        onPress={() => router.push({ pathname: '/trips/[tripId]/gallery', params: { tripId: trip.id } })}
-        fullWidth
-        testID="journal-gallery"
-      />
       <DriveCard trip={trip} />
       {journal.status === 'error' ? (
         <ErrorState message={journal.error ?? 'Could not load the journal.'} onRetry={() => void useJournalStore.getState().load(trip.id)} />
@@ -205,7 +199,7 @@ export function JournalScreen({ tripId }: { tripId: string | undefined }) {
   if (!trip) {
     return (
       <Screen bottomInset>
-        <ScreenHeader showBack title="Journey journal" />
+        <ScreenHeader showBack title="Journal" />
         <LoadingState label="Loading…" />
       </Screen>
     );

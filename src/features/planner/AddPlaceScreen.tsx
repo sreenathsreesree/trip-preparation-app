@@ -118,7 +118,7 @@ function Form({ trip, parent }: { trip: TripSummary; parent: PlanNode | null }) 
         <View style={styles.footer}>
           <Button label="Cancel" variant="secondary" onPress={goBackOrHome} disabled={saving} />
           <Button
-            label={parentId ? 'Add place' : 'Add destination'}
+            label="Add place"
             icon="plus"
             onPress={() => {
               setRevealed(true);
@@ -147,7 +147,7 @@ function Form({ trip, parent }: { trip: TripSummary; parent: PlanNode | null }) 
         </View>
       }
     >
-      <ScreenHeader showBack backIcon="close" eyebrow={trip.name} title={parentId ? 'Add a place' : 'Add a destination'} />
+      <ScreenHeader showBack backIcon="close" eyebrow={trip.name} title="Add a place" />
 
       {parent ? (
         <View style={styles.group}>
@@ -168,7 +168,7 @@ function Form({ trip, parent }: { trip: TripSummary; parent: PlanNode | null }) 
             />
             <OptionTile
               layout="chip"
-              label="Main destination"
+              label="Main place"
               icon="map-marker-radius"
               selected={parentId === null}
               onPress={() => {
@@ -197,7 +197,7 @@ function Form({ trip, parent }: { trip: TripSummary; parent: PlanNode | null }) 
       ) : null}
 
       <PlaceSearchField
-        label={parentId ? 'Place' : 'Destination'}
+        label="Place"
         placeholder={parentId ? 'Search places, e.g. Echo Point' : 'Search places, e.g. Munnar'}
         value={name}
         onChangeText={(value) => {
@@ -253,7 +253,7 @@ function Form({ trip, parent }: { trip: TripSummary; parent: PlanNode | null }) 
         <Notice
           tone="warning"
           title="Already in this plan"
-          message={`"${duplicate.name}" is already planned${duplicate.parentId ? ' inside another place' : ' as a main destination'}. Nothing was added twice.`}
+          message={`"${duplicate.name}" is already planned${duplicate.parentId ? ' inside another place' : ''}. Nothing was added twice.`}
           action={{
             label: 'Open it',
             onPress: () =>

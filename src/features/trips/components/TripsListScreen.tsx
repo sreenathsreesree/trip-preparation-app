@@ -24,18 +24,18 @@ import { useTripActions } from './TripActions';
 const EMPTY: Record<TripLifecycle, { icon: 'map-marker-plus-outline' | 'flag-checkered' | 'archive-outline'; title: string; message: string }> = {
   active: {
     icon: 'map-marker-plus-outline',
-    title: 'No active trips',
-    message: 'Create a trip to get a preparation dashboard for packing, documents and more.',
+    title: 'No trips now',
+    message: 'Plan a trip and it opens with its plan and lists ready.',
   },
   completed: {
     icon: 'flag-checkered',
-    title: 'No completed trips yet',
-    message: 'When you are back from a trip, mark it as completed from its menu.',
+    title: 'No finished trips yet',
+    message: 'When you are back, the green card on the trip lets you finish it.',
   },
   archived: {
     icon: 'archive-outline',
-    title: 'Nothing archived',
-    message: 'Archive trips you want out of the way. They can be restored at any time.',
+    title: 'Nothing put away',
+    message: 'Put away trips you do not want to see. You can bring them back any time.',
   },
 };
 
@@ -64,10 +64,10 @@ export function TripsListScreen() {
   const newTrip = () => router.push('/trips/new');
 
   return (
-    <Screen testID="trips-screen" onRefresh={() => void load()}>
+    <Screen testID="trips-screen" bottomInset onRefresh={() => void load()}>
       <ScreenHeader
-        eyebrow="Expeditions"
-        title="Trips"
+        showBack
+        title="All trips"
         trailing={
           <View style={styles.headerActions}>
             <Button label="Join" icon="account-multiple-plus-outline" variant="secondary" size="sm" onPress={() => router.push('/join')} testID="trips-join" />
@@ -81,9 +81,9 @@ export function TripsListScreen() {
         value={filter}
         onChange={setFilter}
         options={[
-          { value: 'active', label: `Active ${groups.active.length}` },
+          { value: 'active', label: `Now ${groups.active.length}` },
           { value: 'completed', label: `Done ${groups.completed.length}` },
-          { value: 'archived', label: `Archived ${groups.archived.length}` },
+          { value: 'archived', label: `Put away ${groups.archived.length}` },
         ]}
       />
 

@@ -67,7 +67,7 @@ function ConfirmPanel({ trip, confirmed, entries }: { trip: TripSummary; confirm
   async function unconfirm() {
     const ok = await confirmAction({
       title: 'Back to draft?',
-      message: 'Your inventory items are released for these dates so other trips can use them. The list itself stays.',
+      message: 'Your things are released for these dates so other trips can use them. The list itself stays.',
       confirmLabel: 'Back to draft',
     });
     if (!ok) return;
@@ -99,8 +99,8 @@ function ConfirmPanel({ trip, confirmed, entries }: { trip: TripSummary; confirm
       <PackingStatusLine confirmed={confirmed} />
       <AppText variant="caption" tone="textMuted">
         {confirmed
-          ? `Items from your inventory are held for ${formatDateRange(trip.startDate, trip.endDate)} so overlapping trips cannot over-book them.`
-          : 'Confirm when the list is settled to hold your inventory items for these dates.'}
+          ? `Items from My gear are held for ${formatDateRange(trip.startDate, trip.endDate)} so overlapping trips cannot over-book them.`
+          : 'Confirm when the list is settled to keep your things free for these dates.'}
       </AppText>
       {confirmed ? (
         <Button label="Back to draft" icon="pencil-outline" variant="secondary" size="sm" onPress={() => void unconfirm()} loading={busy} style={styles.left} testID="packing-unconfirm" />

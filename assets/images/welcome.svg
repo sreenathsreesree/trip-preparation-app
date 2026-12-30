@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="428" viewBox="0 0 360 214" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="sw" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#2C6E8F"/>
+<stop offset=".62" stop-color="#F3B66A"/>
+</linearGradient>
+<linearGradient id="ww" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#2F8C8A"/>
+<stop offset="1" stop-color="#1E5F66"/>
+</linearGradient>
+</defs>
+<rect width="360" height="214" fill="url(#sw)"/>
+<circle cx="226" cy="96" r="21" fill="#FFE3A6"/>
+<path d="M0 112C40 88 74 92 108 106 140 92 176 98 206 113L360 116V130H0z" fill="#1F4B57" opacity=".85"/>
+<rect y="115" width="360" height="100" fill="url(#ww)"/>
+<g fill="#FFE3A6" opacity=".55">
+<rect x="206" y="121" width="42" height="2" rx="1"/>
+<rect x="198" y="129" width="60" height="2" rx="1"/>
+<rect x="212" y="138" width="36" height="2" rx="1"/>
+</g>
+<path d="M0 178C80 152 190 160 360 190V214H0z" fill="#E7C48B"/>
+<path d="M0 186C90 164 200 170 360 198V214H0z" fill="#D2A66C"/>
+<g transform="translate(48 190) scale(1.05) rotate(-4)" fill="#12202A">
+<path d="M-3 0C-1-34 4-62 14-88l5 2C11-60 7-32 6 0z"/>
+<path transform="translate(17 -88) rotate(-158)" d="M0 0C16-13 38-13 56 3 38-3 18-1 0 5z"/>
+<path transform="translate(17 -88) rotate(-128)" d="M0 0C16-13 38-13 56 3 38-3 18-1 0 5z"/>
+<path transform="translate(17 -88) rotate(-92)" d="M0 0C16-13 38-13 56 3 38-3 18-1 0 5z"/>
+<path transform="translate(17 -88) rotate(-58)" d="M0 0C16-13 38-13 56 3 38-3 18-1 0 5z"/>
+<path transform="translate(17 -88) rotate(-24)" d="M0 0C16-13 38-13 56 3 38-3 18-1 0 5z"/>
+<path transform="translate(17 -88) rotate(8)" d="M0 0C16-13 38-13 56 3 38-3 18-1 0 5z"/>
+</g>
+<g transform="translate(312 198) scale(1.2) rotate(6)" fill="#12202A">
+<path d="M-3 0C-1-34 4-62 14-88l5 2C11-60 7-32 6 0z"/>
+<path transform="translate(17 -88) rotate(-158)" d="M0 0C16-13 38-13 56 3 38-3 18-1 0 5z"/>
+<path transform="translate(17 -88) rotate(-128)" d="M0 0C16-13 38-13 56 3 38-3 18-1 0 5z"/>
+<path transform="translate(17 -88) rotate(-92)" d="M0 0C16-13 38-13 56 3 38-3 18-1 0 5z"/>
+<path transform="translate(17 -88) rotate(-58)" d="M0 0C16-13 38-13 56 3 38-3 18-1 0 5z"/>
+<path transform="translate(17 -88) rotate(-24)" d="M0 0C16-13 38-13 56 3 38-3 18-1 0 5z"/>
+<path transform="translate(17 -88) rotate(8)" d="M0 0C16-13 38-13 56 3 38-3 18-1 0 5z"/>
+</g>
+</svg>

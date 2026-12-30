@@ -28,7 +28,7 @@ function WhatIsShared() {
         {[
           ['check-circle-outline', 'The trip’s name and dates, and who is in it.'],
           ['check-circle-outline', 'Journal entries you switch to “Shared” — text, mood and place only.'],
-          ['check-circle-outline', 'Group expenses, payments, people and the budget in the Trip calculator (viewers can only look).'],
+          ['check-circle-outline', 'Group expenses, payments, people and the budget in Money (viewers can only look).'],
           ['lock-outline', 'Everything else stays private on your device: your plan, checklists, packing, memories, photos, private entries and personal expenses.'],
           ['google-drive', 'Photos stay in your own Google Drive and are never uploaded to Trip Prep.'],
         ].map(([icon, text]) => (
@@ -249,7 +249,7 @@ export function ShareScreen({ tripId }: { tripId: string | undefined }) {
   );
   return (
     <Screen testID="share-screen" bottomInset>
-      <ScreenHeader showBack eyebrow={trip?.name} title="Share trip" />
+      <ScreenHeader showBack eyebrow={trip?.name} title="Invite people" />
       {trip ? (
         <>
           <WhatIsShared />

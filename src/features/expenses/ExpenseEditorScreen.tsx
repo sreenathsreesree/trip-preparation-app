@@ -192,7 +192,7 @@ function Editor({ tripId, ws, expense, prefill }: { tripId: string; ws: Workspac
     <Screen testID="calc-editor" bottomInset>
       <ScreenHeader
         showBack
-        eyebrow="Trip calculator"
+        eyebrow="Money"
         title={expense ? (readOnly ? 'Expense' : 'Edit expense') : 'New expense'}
         trailing={expense && !readOnly ? <IconButton icon="delete-outline" tone="danger" accessibilityLabel="Delete expense" onPress={() => void remove()} testID="calc-delete" /> : undefined}
       />

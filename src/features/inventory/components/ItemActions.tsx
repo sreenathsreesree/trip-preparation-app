@@ -31,7 +31,7 @@ export function useItemActions(item: InventoryItemSummary | undefined, options: 
       message:
         (trips.length > 0
           ? `It is on ${trips.length} trip packing ${trips.length === 1 ? 'list' : 'lists'}. Those lists keep their entry as a one-time item, and any reservation is released. `
-          : '') + 'This removes the item from your inventory permanently. Archive it instead to keep its history.',
+          : '') + 'This removes the item from My gear permanently. Archive it instead to keep its history.',
       confirmLabel: 'Delete item',
       destructive: true,
     });
@@ -102,7 +102,7 @@ export function useItemActions(item: InventoryItemSummary | undefined, options: 
               key: 'archive',
               label: 'Archive',
               icon: 'archive-arrow-down-outline',
-              description: 'Hide it from your active inventory; restore any time',
+              description: 'Hide it from My gear; restore any time',
               onPress: () => run(() => store().setArchived(item.id, true), 'Could not archive the item.'),
             },
         {

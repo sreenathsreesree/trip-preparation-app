@@ -26,7 +26,7 @@ export function JournalSummaryCard({ trip }: { trip: TripSummary }) {
           <Icon name="book-open-page-variant-outline" tone="accent" />
         </View>
         <View style={styles.flex}>
-          <AppText variant="title">Journey journal</AppText>
+          <AppText variant="title">Journal</AppText>
           <AppText variant="caption" tone="textSecondary" numberOfLines={2}>
             {count === 0
               ? 'Write about each day of the trip and keep your photos together.'

@@ -81,7 +81,7 @@ function ItemEditor({ tripId, entry, onClose }: { tripId: string; entry: Packing
             onPress={() =>
               void confirmAction({
                 title: `Remove ${entry.name}?`,
-                message: entry.inventoryItemId ? 'It comes off this trip’s packing list. Your Inventory item is not changed.' : 'It comes off this trip’s packing list.',
+                message: entry.inventoryItemId ? 'It comes off this trip’s packing list. The item in My gear is not changed.' : 'It comes off this trip’s packing list.',
                 confirmLabel: 'Remove',
                 destructive: true,
               }).then((ok) => {
@@ -240,7 +240,7 @@ export function ClothingCategoryScreen({ tripId, categoryId }: { tripId: string 
             </AppText>
             <AppText variant="caption" tone="textMuted" numberOfLines={1}>
               ×{e.quantity}
-              {e.inventoryItemId ? ' · Inventory' : ''}
+              {e.inventoryItemId ? ' · My gear' : ''}
             </AppText>
             <AppText variant="caption" tone={e.luggageId ? 'info' : 'textMuted'} numberOfLines={1}>
               {e.luggageId ? (bagName.get(e.luggageId) ?? 'Bag') : 'No bag'}
@@ -278,21 +278,21 @@ export function ClothingCategoryScreen({ tripId, categoryId }: { tripId: string 
               }
               testID="clothing-new-add"
             />
-            <Button label={picking ? 'Hide Inventory' : 'From Inventory'} icon="archive-outline" variant="secondary" size="sm" onPress={() => setPicking((v) => !v)} testID="clothing-from-inventory" />
+            <Button label={picking ? 'Hide My gear' : 'From My gear'} icon="archive-outline" variant="secondary" size="sm" onPress={() => setPicking((v) => !v)} testID="clothing-from-inventory" />
           </View>
         </View>
       </Card>
 
       {picking ? (
         <View style={styles.group} testID="clothing-inventory">
-          <SearchField value={query} onChangeText={setQuery} placeholder="Search your inventory" />
+          <SearchField value={query} onChangeText={setQuery} placeholder="Search My gear" />
           <View style={styles.chips}>
             <OptionTile layout="chip" label="Clothing" icon="tshirt-crew-outline" selected={onlyClothing} onPress={() => setOnlyClothing(true)} />
             <OptionTile layout="chip" label="Everything" icon="archive-outline" selected={!onlyClothing} onPress={() => setOnlyClothing(false)} />
           </View>
           {choices.length === 0 ? (
             <AppText variant="caption" tone="textMuted">
-              No matching inventory items.
+              No matching gear items.
             </AppText>
           ) : (
             choices.map((i) => {
@@ -315,7 +315,7 @@ export function ClothingCategoryScreen({ tripId, categoryId }: { tripId: string 
                     onPress={() =>
                       void run(
                         () => useClothingStore.getState().addItem(tripId, category.id, { name: i.name, inventoryItemId: i.id, quantity: 1, source: 'inventory', categoryId: i.categoryId }),
-                        'Could not add it from Inventory.',
+                        'Could not add it from My gear.',
                       )
                     }
                     testID={`clothing-inventory-add-${i.name}`}

@@ -54,8 +54,8 @@ function TemplateBody({ template }: { template: TemplateSummary }) {
     const confirmed = await confirmAction({
       title: `Delete “${template.name}”?`,
       message:
-        'The template and its tasks will be deleted. Trips that already used it keep their own copies of its tasks.',
-      confirmLabel: 'Delete template',
+        'The saved list and its tasks will be deleted. Trips that already used it keep their own copies of its tasks.',
+      confirmLabel: 'Delete saved list',
       destructive: true,
     });
     if (!confirmed || !owner) return;
@@ -68,13 +68,13 @@ function TemplateBody({ template }: { template: TemplateSummary }) {
     <Screen testID="template-editor" bottomInset onRefresh={() => void load(owner)}>
       <ScreenHeader
         showBack
-        eyebrow="Checklist template"
+        eyebrow="Saved list"
         title={template.name}
         subtitle={template.description || undefined}
         trailing={
           <IconButton
             icon="dots-horizontal"
-            accessibilityLabel="Template actions"
+            accessibilityLabel="Saved list actions"
             onPress={() => setMenuOpen(true)}
             testID="template-actions"
           />
@@ -102,15 +102,15 @@ function TemplateBody({ template }: { template: TemplateSummary }) {
       <Notice
         tone="info"
         icon="shield-check-outline"
-        title="Editing a template never changes existing trips"
-        message="Trips get their own copy when you add a template. To pull new tasks into a trip later, use “Add from template” on the trip — only missing tasks are added."
+        title="Editing a saved list never changes existing trips"
+        message="Trips get their own copy when you add a saved list. To pull new tasks into a trip later, use “Add a saved list” on the trip's Prepare page — only missing tasks are added."
       />
       {error ? <Notice tone="danger" title="Something went wrong" message={error} /> : null}
 
       {checklist.status === 'error' ? (
-        <ErrorState message={checklist.error ?? 'Could not load this template.'} onRetry={() => void load(owner)} />
+        <ErrorState message={checklist.error ?? 'Could not load this saved list.'} onRetry={() => void load(owner)} />
       ) : checklist.status !== 'ready' ? (
-        <LoadingState label="Loading template…" />
+        <LoadingState label="Loading saved list…" />
       ) : checklist.sections.length === 0 ? (
         <View style={styles.block}>
           <EmptyState
@@ -205,22 +205,22 @@ function TemplateBody({ template }: { template: TemplateSummary }) {
           },
           {
             key: 'duplicate',
-            label: 'Duplicate template',
+            label: 'Duplicate saved list',
             icon: 'content-copy',
             description: 'An independent copy you can change freely',
             onPress: () =>
               run(async () => {
                 const copy = await useTemplatesStore.getState().duplicate(template.id);
                 router.push({ pathname: '/templates/[templateId]', params: { templateId: copy.id } });
-              }, 'Could not duplicate the template.'),
+              }, 'Could not duplicate the saved list.'),
           },
           {
             key: 'delete',
-            label: 'Delete template…',
+            label: 'Delete saved list…',
             icon: 'trash-can-outline',
             description: 'Trips that used it are not affected',
             destructive: true,
-            onPress: () => run(removeTemplate, 'Could not delete the template.'),
+            onPress: () => run(removeTemplate, 'Could not delete the saved list.'),
           },
         ]}
       />
@@ -238,18 +238,18 @@ export function TemplateEditorScreen({ templateId }: { templateId: string | unde
   if (template) return <TemplateBody template={template} />;
   return (
     <Screen bottomInset>
-      <ScreenHeader showBack title="Template" />
+      <ScreenHeader showBack title="Saved list" />
       {status === 'error' ? (
-        <ErrorState message={error ?? 'Could not load templates.'} onRetry={() => void load()} />
+        <ErrorState message={error ?? 'Could not load saved lists.'} onRetry={() => void load()} />
       ) : status === 'ready' ? (
         <EmptyState
           icon="file-question-outline"
-          title="Template not found"
+          title="Saved list not found"
           message="It may have been deleted."
-          action={{ label: 'All templates', onPress: () => router.replace('/checklists') }}
+          action={{ label: 'All saved lists', onPress: () => router.replace('/templates') }}
         />
       ) : (
-        <LoadingState label="Loading template…" />
+        <LoadingState label="Loading saved list…" />
       )}
     </Screen>
   );

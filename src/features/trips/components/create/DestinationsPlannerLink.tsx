@@ -8,14 +8,11 @@ import { formatRoute } from '../../model';
 import { useTripDraftStore } from '../../tripDraftStore';
 import { selectTripById, useTripsStore } from '../../tripsStore';
 
-/**
- * Destinations live in the planner (one destination system). The trip form
- * links there instead of editing a separate list.
- */
+/** Places live in Plan only; the edit form links there instead of keeping a second list. */
 export function DestinationsPlannerLink() {
-  const mode = useTripDraftStore((state) => state.mode);
   const tripId = useTripDraftStore((state) => state.tripId);
   const trip = useTripsStore(selectTripById(tripId ?? undefined));
+  if (!tripId || !trip) return null;
 
   return (
     <Card variant="outline" testID="destinations-planner-link">
@@ -23,31 +20,22 @@ export function DestinationsPlannerLink() {
         <Icon name="map-marker-path" tone="accent" />
         <View style={styles.text}>
           <AppText variant="label" tone="textSecondary">
-            Destinations
+            Places
           </AppText>
-          {mode === 'edit' && trip ? (
-            <AppText variant="bodyStrong" numberOfLines={3}>
-              {formatRoute(trip.destinations)}
-            </AppText>
-          ) : (
-            <AppText variant="caption" tone="textSecondary">
-              Plan them right after creating the trip: main destinations, places inside them and your route. You can
-              also save the trip before deciding.
-            </AppText>
-          )}
+          <AppText variant="bodyStrong" numberOfLines={3}>
+            {formatRoute(trip.destinations)}
+          </AppText>
         </View>
       </View>
-      {mode === 'edit' && tripId ? (
-        <Button
-          label="Edit destinations in the planner"
-          icon="map-search-outline"
-          variant="secondary"
-          size="sm"
-          onPress={() => router.push({ pathname: '/trips/[tripId]/plan', params: { tripId } })}
-          style={styles.button}
-          testID="edit-destinations-in-planner"
-        />
-      ) : null}
+      <Button
+        label="Change places in Plan"
+        icon="map-marker-outline"
+        variant="secondary"
+        size="sm"
+        onPress={() => router.push({ pathname: '/trips/[tripId]/plan', params: { tripId } })}
+        style={styles.button}
+        testID="edit-destinations-in-planner"
+      />
     </Card>
   );
 }

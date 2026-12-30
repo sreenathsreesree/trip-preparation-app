@@ -6,7 +6,6 @@ import { colors, radii, spacing } from '@/theme';
 
 import { useTripDraftStore } from '../../tripDraftStore';
 import type { TripDraftErrors } from '../../validation';
-import { TravellersEditor } from './RowEditors';
 
 function DateSummary({ label, value }: { label: string; value: ISODate | null }) {
   return (
@@ -33,17 +32,17 @@ export function WhenStep({ errors }: { errors: TripDraftErrors }) {
   return (
     <View style={styles.container}>
       <View style={styles.dateRow}>
-        <DateSummary label="Departs" value={startDate} />
+        <DateSummary label="Leave" value={startDate} />
         <Icon name="arrow-right" tone="textMuted" />
-        <DateSummary label="Returns" value={endDate} />
+        <DateSummary label="Come back" value={endDate} />
       </View>
       {days ? (
         <AppText variant="caption" tone="accent">
-          {days} {days === 1 ? 'day' : 'days'} on the road
+          {days === 1 ? '1 day' : `${days} days`}
         </AppText>
       ) : (
         <AppText variant="caption" tone="textMuted">
-          Tap your departure day, then your return day.
+          Nothing picked yet.
         </AppText>
       )}
 
@@ -59,10 +58,6 @@ export function WhenStep({ errors }: { errors: TripDraftErrors }) {
           {dateError}
         </AppText>
       ) : null}
-
-      <View style={styles.travellers}>
-        <TravellersEditor errors={errors} />
-      </View>
     </View>
   );
 }
@@ -84,8 +79,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
-  },
-  travellers: {
-    marginTop: spacing.sm,
   },
 });

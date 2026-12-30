@@ -47,7 +47,7 @@ export function ShoppingScreen() {
     <Screen testID="shopping-screen" bottomInset onRefresh={load}>
       <ScreenHeader
         showBack
-        eyebrow="Inventory"
+        eyebrow="My gear"
         title="Shopping list"
         subtitle={`${purchases.filter((p) => p.status === 'needed').length} to buy across your trips`}
       />

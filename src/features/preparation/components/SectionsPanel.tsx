@@ -95,7 +95,7 @@ export function SectionsPanel({
     const count = grouped.get(section.id)?.length ?? 0;
     const ok = await confirmAction({
       title: `Delete the “${section.title}” section?`,
-      message: `${count === 0 ? 'It has no tasks.' : `Its ${count} ${count === 1 ? 'task is' : 'tasks are'} deleted from this trip.`} Inventory items linked to them are not touched.${section.kind !== 'custom' ? ' It is one of the standard sections; you can add its starter tasks again later from a template.' : ''}`,
+      message: `${count === 0 ? 'It has no tasks.' : `Its ${count} ${count === 1 ? 'task is' : 'tasks are'} deleted from this trip.`} Things from My gear linked to them are not touched.${section.kind !== 'custom' ? ' It is one of the standard sections; you can add its starter tasks again later from a saved list.' : ''}`,
       confirmLabel: 'Delete section',
       destructive: true,
     });
@@ -127,7 +127,7 @@ export function SectionsPanel({
               {context.handle}
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`${section.title}: ${stats.done} of ${stats.total} done${essentials > 0 ? `, ${essentials} essential open` : ''}`}
+                accessibilityLabel={`${section.title}: ${stats.done} of ${stats.total} done${essentials > 0 ? `, ${essentials} must-do left` : ''}`}
                 onPress={() => router.push({ pathname: '/trips/[tripId]/sections/[sectionId]', params: { tripId, sectionId: section.id } })}
                 style={({ pressed }) => [styles.open, pressed && styles.pressed]}
                 testID={sectionTestId(section)}
@@ -194,7 +194,7 @@ export function SectionsPanel({
       ) : (
         <View style={styles.actions}>
           <Button label="Add section" icon="plus" variant="ghost" size="sm" onPress={() => openMode({ kind: 'add' })} testID="section-add-open" />
-          <Button label="From Inventory category" icon="archive-arrow-down-outline" variant="ghost" size="sm" onPress={() => openMode({ kind: 'category' })} testID="section-from-category" />
+          <Button label="From My gear" icon="archive-arrow-down-outline" variant="ghost" size="sm" onPress={() => openMode({ kind: 'category' })} testID="section-from-category" />
         </View>
       )}
 
@@ -244,7 +244,7 @@ function SectionForm({ tripId, section, settings, onDone }: { tripId: string; se
         ))}
       </View>
       <TextField label="Description (optional)" value={description} onChangeText={setDescription} maxLength={200} testID="section-form-description" />
-      <ToggleRow label="Holds physical items" description="Offers Add from Inventory in this section" value={items} onChange={setItems} testID="section-form-items" />
+      <ToggleRow label="Holds physical items" description="Offers Add from My gear in this section" value={items} onChange={setItems} testID="section-form-items" />
       {section ? null : (
         <TextField label="Starter tasks (optional, one per line)" value={starter} onChangeText={setStarter} multiline maxLength={2000} testID="section-form-starter" />
       )}
@@ -264,7 +264,7 @@ function CategoryChooser({ onChoose, onCancel }: { onChoose: (categoryId: string
   return (
     <View style={styles.form} testID="section-category-chooser">
       <AppText variant="label" tone="textSecondary">
-        Add an Inventory category as a section
+        Add a category from My gear as a list
       </AppText>
       <AppText variant="caption" tone="textMuted">
         You choose which of its items to add next. Nothing is added automatically.

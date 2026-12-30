@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -16,9 +16,8 @@ import { PRIVATE_DOC_TYPES, type MyDocument, type PrivateDocType } from './myDoc
 const LABELS: Record<PrivateDocType, string> = { passport: 'Passport', id: 'ID card', visa: 'Visa', insurance: 'Insurance', medical: 'Medical', ticket: 'My ticket', booking: 'My booking', other: 'Other' };
 
 /**
- * My Trip: this person's own preparation — private documents, and links to
- * their packing, checklist, journal and personal expenses. Nothing here is
- * part of the Group Trip; other members (even the owner) never see it.
+ * My private papers: numbers and dates of this person's own documents. Nothing here is part of
+ * what a group shares; other members (even the owner) never see it.
  */
 export function MyTripScreen({ tripId }: { tripId: string }) {
   const [docs, setDocs] = useState<MyDocument[]>([]);
@@ -59,20 +58,9 @@ export function MyTripScreen({ tripId }: { tripId: string }) {
     }
   };
 
-  const links: { label: string; icon: 'bag-suitcase-outline' | 'clipboard-check-outline' | 'notebook-outline' | 'wallet-outline'; go: () => void; testID: string }[] = [
-    { label: 'My packing (clothing, toiletries, medicines)', icon: 'bag-suitcase-outline', go: () => router.push({ pathname: '/trips/[tripId]/packing', params: { tripId } }), testID: 'mytrip-packing' },
-    { label: 'My checklist and reminders', icon: 'clipboard-check-outline', go: () => router.push({ pathname: '/trips/[tripId]/sections', params: { tripId } }), testID: 'mytrip-checklist' },
-    { label: 'My journal and memories', icon: 'notebook-outline', go: () => router.push({ pathname: '/trips/[tripId]/journal', params: { tripId } }), testID: 'mytrip-journal' },
-    { label: 'My expenses (personal stay private)', icon: 'wallet-outline', go: () => router.push({ pathname: '/calculator/[tripId]', params: { tripId } }), testID: 'mytrip-expenses' },
-  ];
-
   return (
     <Screen testID="my-trip-screen">
-      <ScreenHeader showBack eyebrow="My Trip · private" title="Your own preparation" subtitle="Only you see this, whatever your role in a shared trip." />
-      {links.map((l) => (
-        <Button key={l.testID} label={l.label} icon={l.icon} variant="secondary" onPress={l.go} fullWidth testID={l.testID} />
-      ))}
-      <AppText variant="h3">Private documents</AppText>
+      <ScreenHeader showBack title="My private papers" subtitle="Passport, ID and ticket numbers. Only you see them, also on a shared trip." />
       {error ? <Notice tone="danger" title={error} /> : null}
       {docs.map((d) => (
         <Card key={d.id} testID={`mydoc-${d.title}`}>

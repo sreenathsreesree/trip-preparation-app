@@ -89,7 +89,7 @@ function Form({ trip, entry }: { trip: TripSummary; entry: PackingEntry }) {
     const ok = await confirmAction({
       title: `Remove "${entry.name}" from this trip?`,
       message: entry.inventoryItemId
-        ? 'Only this packing entry is removed. The item stays in your inventory, and any reservation for this trip is released.'
+        ? 'Only this packing entry is removed. The item stays in My gear, and any reservation for this trip is released.'
         : 'This one-time item is removed from the packing list.',
       confirmLabel: 'Remove from trip',
       destructive: true,
@@ -122,13 +122,13 @@ function Form({ trip, entry }: { trip: TripSummary; entry: PackingEntry }) {
         {entry.inventoryItemId && item ? (
           <>
             <AppText variant="caption" tone="textMuted">
-              From your inventory: {item.name} ({item.quantity} owned)
+              From My gear: {item.name} ({item.quantity} owned)
             </AppText>
             <AppText variant="caption" tone="textMuted">
               Changes here only affect this trip.
             </AppText>
             <Button
-              label="Open inventory item"
+              label="Open gear item"
               icon="open-in-new"
               variant="ghost"
               size="sm"
@@ -138,7 +138,7 @@ function Form({ trip, entry }: { trip: TripSummary; entry: PackingEntry }) {
           </>
         ) : (
           <AppText variant="caption" tone="textMuted">
-            One-time item for this trip only — not part of your inventory.
+            One-time item for this trip only — not part of My gear.
           </AppText>
         )}
       </Card>

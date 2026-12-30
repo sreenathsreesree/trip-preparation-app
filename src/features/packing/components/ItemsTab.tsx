@@ -102,7 +102,7 @@ export function ItemsTab({
 
       {packing.entries.length === 0 ? (
         <AppText variant="caption" tone="textMuted">
-          Open a category to add things you own from My Inventory, suggested items or trip-only items. Nothing is added
+          Open a category to add things you own from My gear, suggested items or trip-only items. Nothing is added
           until you choose it.
         </AppText>
       ) : null}
@@ -148,7 +148,7 @@ export function ItemsTab({
         />
       </View>
       <AppText variant="caption" tone="textMuted">
-        Categories are shared with My Inventory and reused for every trip.
+        Categories are shared with My gear and reused for every trip.
       </AppText>
     </View>
   );

@@ -42,7 +42,7 @@ export const useTemplatesStore = accountScoped(create<TemplatesState>()((set, ge
         const { templates } = await getRepositories();
         set({ templates: await templates.list(), status: 'ready', error: null });
       } catch (error) {
-        set({ status: 'error', error: toErrorMessage(error, 'Could not load your templates.') });
+        set({ status: 'error', error: toErrorMessage(error, 'Could not load your saved lists.') });
       }
     },
 

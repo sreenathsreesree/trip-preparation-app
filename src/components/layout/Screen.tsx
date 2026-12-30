@@ -31,6 +31,8 @@ export interface ScreenProps {
   onScroll?: (offsetY: number) => void;
   /** Turn scrolling off temporarily (e.g. while a row is being dragged). */
   scrollEnabled?: boolean;
+  /** Full-width picture at the very top, under the status bar (it handles the top safe area itself). */
+  hero?: ReactNode;
 }
 
 /** Standard screen frame: safe areas, background, content width and keyboard handling. */
@@ -45,6 +47,7 @@ export function Screen({
   scrollRef,
   onScroll,
   scrollEnabled = true,
+  hero,
   testID,
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
@@ -57,7 +60,7 @@ export function Screen({
       onScroll={onScroll ? (event) => onScroll(event.nativeEvent.contentOffset.y) : undefined}
       scrollEventThrottle={onScroll ? 16 : undefined}
       style={styles.flex}
-      contentContainerStyle={[styles.content, { paddingBottom: spacing.huge + bottomPadding }, contentStyle]}
+      contentContainerStyle={[styles.content, hero ? styles.underHero : null, { paddingBottom: spacing.huge + bottomPadding }, contentStyle]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
       refreshControl={
@@ -72,6 +75,7 @@ export function Screen({
         ) : undefined
       }
     >
+      {hero ? <View style={styles.hero}>{hero}</View> : null}
       <View style={styles.column}>{children}</View>
     </ScrollView>
   ) : (
@@ -83,7 +87,7 @@ export function Screen({
   return (
     <KeyboardAvoidingView
       testID={testID}
-      style={[styles.root, { paddingTop: insets.top }]}
+      style={[styles.root, { paddingTop: hero ? 0 : insets.top }]}
       // Android is always edge-to-edge (SDK 54+), so the window no longer resizes for
       // the keyboard; padding keeps pinned footers and inputs above it on both platforms.
       behavior={Platform.OS === 'web' ? undefined : 'padding'}
@@ -109,6 +113,13 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.md,
+  },
+  underHero: {
+    paddingTop: 0,
+  },
+  hero: {
+    marginHorizontal: -spacing.xl,
+    marginBottom: spacing.lg,
   },
   column: {
     width: '100%',

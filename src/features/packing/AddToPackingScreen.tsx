@@ -352,7 +352,7 @@ function Picker({ trip, categoryKey }: { trip: TripSummary; categoryKey?: string
               Create “{query.trim()}”
             </AppText>
             <AppText variant="caption" tone="textMuted">
-              Trip-only item · not added to My Inventory
+              Trip-only item · not added to My gear
             </AppText>
           </View>
         </Pressable>
@@ -400,7 +400,7 @@ function Picker({ trip, categoryKey }: { trip: TripSummary; categoryKey?: string
           ) : null}
           {ownsNothing ? (
             <Button
-              label="Add things you own to My Inventory"
+              label="Add things you own to My gear"
               icon="archive-plus-outline"
               variant="ghost"
               size="sm"

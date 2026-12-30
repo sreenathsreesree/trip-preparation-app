@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 import { radii } from '@/theme';
@@ -8,7 +9,7 @@ import type { TripSummary } from '../trips/model';
 import { AutoCover } from './AutoCover';
 
 /** The trip's cover: a representative photo of its first main destination (chosen automatically, with credit). */
-export function TripCover({ trip, style, creditAtTop = false, hideWhenMissing = false }: { trip: TripSummary; style?: StyleProp<ViewStyle>; creditAtTop?: boolean; hideWhenMissing?: boolean }) {
+export function TripCover({ trip, style, creditAtTop = false, hideWhenMissing = false, overlay }: { trip: TripSummary; style?: StyleProp<ViewStyle>; creditAtTop?: boolean; hideWhenMissing?: boolean; overlay?: ReactNode }) {
   const { plan } = useTripPlan(trip.id);
   const nodes = plan?.nodes ?? [];
   const main = nodes.filter((n) => n.parentId === null).sort((a, b) => a.position - b.position)[0] ?? null;
@@ -24,6 +25,7 @@ export function TripCover({ trip, style, creditAtTop = false, hideWhenMissing = 
       label={`Cover of ${trip.name}`}
       creditAtTop={creditAtTop}
       hideWhenMissing={hideWhenMissing}
+      overlay={overlay}
       testID="trip-cover"
     />
   );

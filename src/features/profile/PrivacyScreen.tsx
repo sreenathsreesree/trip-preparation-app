@@ -21,7 +21,7 @@ export const privacyTopics = (googlePlaces: boolean): Topic[] => [
     title: 'On this phone',
     points: [
       'Your trips, lists, journal, expenses, photos and documents are stored on this phone and work without an account.',
-      'My Trip documents, imported PDFs, checklist groups and section settings are only on this phone. Trip Prep does not upload them.',
+      'My private papers, imported PDFs, checklist groups and section settings are only on this phone. Trip Prep does not upload them.',
       'Android’s own phone backup, if you use it, may include the app’s data in your Google account.',
     ],
   },
@@ -30,7 +30,7 @@ export const privacyTopics = (googlePlaces: boolean): Topic[] => [
     title: 'If you sign in with Google',
     points: [
       'Trip Prep receives your name, email address and profile picture to identify your account.',
-      'Your trips, checklists, packing, inventory, plans, journal text and expenses are backed up to the Trip Prep cloud (hosted by Supabase). Each account can read only its own backup.',
+      'Your trips, checklists, packing, gear, plans, journal text and expenses are backed up to the Trip Prep cloud (hosted by Supabase). Each account can read only its own backup.',
       'Photos are never sent to the Trip Prep cloud. If you turn on Google Drive, they are copied to your own Drive, where Trip Prep can see only the files it created.',
     ],
   },
@@ -38,8 +38,8 @@ export const privacyTopics = (googlePlaces: boolean): Topic[] => [
     icon: 'account-group-outline',
     title: 'If you share a trip',
     points: [
-      'Members see the trip’s name and dates, who is in it, group expenses, journal entries you switch to “Shared”, and what is added to Group Trip.',
-      'My Trip, your packing, your personal expenses and your private journal entries are never shared.',
+      'Members see the trip’s name and dates, who is in it, group expenses, journal entries you switch to “Shared”, and what is added under Travel together.',
+      'Your private papers, your packing, your personal expenses and your private journal entries are never shared.',
     ],
   },
   {

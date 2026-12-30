@@ -24,6 +24,7 @@ import { createClothingRepository } from '@/features/clothing/clothingRepository
 import { createCoverRepository } from '@/features/covers/coverRepository';
 import { createMemoriesRepository } from '@/features/memories/memoriesRepository';
 import { createGalleryRepository } from '@/features/journal/galleryRepository';
+import { createTipsRepository } from '@/features/help/tipsRepository';
 import { createGroupRepository } from '@/features/group/groupRepository';
 import { createMyDocumentsRepository } from '@/features/group/myDocumentsRepository';
 import { createPdfImportRepository } from '@/features/pdfImport/pdfImportRepository';
@@ -54,6 +55,7 @@ export async function getRepositories(partition?: Partition) {
     recommendations: createRecommendationRepository(db, { createId }),
     purchases: createPurchaseRepository(db, { createId }),
     preferences: createPreferencesRepository(db),
+    tips: createTipsRepository(db),
     planner: createPlannerRepository(db, { createId }),
     companion: createCompanionRepository(db, { createId }),
     journal: createJournalRepository(db, { createId }),

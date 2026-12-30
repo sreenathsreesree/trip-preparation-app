@@ -287,7 +287,7 @@ export function describeConflict(conflict: ReservationConflict): string {
     case 'archived':
       return `${conflict.name} is archived.`;
     case 'missing':
-      return 'An inventory item on this list no longer exists.';
+      return 'A gear item on this list no longer exists.';
     case 'insufficient':
       return `${conflict.name}: ${conflict.requested} needed, only ${conflict.available} free for these dates.`;
   }

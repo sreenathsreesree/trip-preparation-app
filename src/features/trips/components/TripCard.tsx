@@ -1,11 +1,11 @@
-import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Card, Icon, IconButton, Tag } from '@/components/ui';
+import { AppText, Card, Icon, IconButton, ProgressBar, Tag } from '@/components/ui';
 import { formatDateRange, type ISODate } from '@/lib/dates';
 import { countOf } from '@/lib/text';
 import { colors, radii, spacing } from '@/theme';
 
+import { openTripHome } from '../homeTripStore';
 import {
   describeTripTiming,
   formatRoute,
@@ -14,7 +14,6 @@ import {
   TRANSPORT_MODE_META,
   type TripSummary,
 } from '../model';
-import { ReadinessMeter } from './ReadinessMeter';
 
 export interface TripCardProps {
   trip: TripSummary;
@@ -31,9 +30,9 @@ export function TripCard({ trip, today, onMore }: TripCardProps) {
   const route = formatRoute(trip.destinations);
   const tag =
     lifecycle === 'archived'
-      ? { label: 'Archived', color: colors.textMuted }
+      ? { label: 'Put away', color: colors.textMuted }
       : lifecycle === 'completed'
-        ? { label: 'Completed', color: colors.accent }
+        ? { label: 'Finished', color: colors.accent }
         : phase === 'ongoing'
           ? { label: timing, color: colors.accent }
           : phase === 'ended'
@@ -42,9 +41,9 @@ export function TripCard({ trip, today, onMore }: TripCardProps) {
 
   return (
     <Card
-      onPress={() => router.push({ pathname: '/trips/[tripId]', params: { tripId: trip.id } })}
+      onPress={() => openTripHome(trip.id)}
       accessibilityLabel={`${trip.name}, ${route}, ${formatDateRange(trip.startDate, trip.endDate)}, ${tag.label}`}
-      accessibilityHint="Opens the trip preparation dashboard"
+      accessibilityHint="Opens the trip"
       testID={`trip-card-${trip.id}`}
     >
       <View style={styles.top}>
@@ -81,22 +80,15 @@ export function TripCard({ trip, today, onMore }: TripCardProps) {
       </View>
       <View style={styles.tagRow}>
         <Tag label={tag.label} color={tag.color} />
-        {lifecycle === 'active' && phase === 'ended' ? (
-          <AppText variant="caption" tone="textMuted" style={styles.flex}>
-            Mark it completed from the menu when you are back.
-          </AppText>
-        ) : null}
       </View>
-      <View style={styles.meter}>
-        {lifecycle === 'active' ? (
-          <ReadinessMeter readiness={trip.readiness} />
-        ) : (
-          // The trip is over (or put away): “not ready to depart” would be a false alarm.
+      {trip.readiness.total > 0 ? (
+        <View style={styles.meter}>
+          {lifecycle === 'active' && phase !== 'ended' ? <ProgressBar value={trip.readiness.done / trip.readiness.total} height={4} /> : null}
           <AppText variant="caption" tone="textMuted" testID={`trip-card-done-${trip.id}`}>
-            {trip.readiness.total === 0 ? 'No checklist tasks' : `${trip.readiness.done} of ${countOf(trip.readiness.total, 'checklist task')} done`}
+            {trip.readiness.done} of {countOf(trip.readiness.total, 'task')} done
           </AppText>
-        )}
-      </View>
+        </View>
+      ) : null}
     </Card>
   );
 }
@@ -134,6 +126,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
   },
   meter: {
+    gap: spacing.xs,
     marginTop: spacing.md,
   },
 });

@@ -49,7 +49,7 @@ export function ApplyTemplatesScreen({ tripId }: { tripId: string | undefined })
       if (packing.length > 0) {
         const ok = await confirmAction({
           title: 'Add the packing items to Packing?',
-          message: `The template has ${plural(packing.length, 'packing item')}. They go to this trip’s Packing list (clothes to Clothing, the rest to Miscellaneous), not into the checklist. Items already on the list are skipped.`,
+          message: `The saved list has ${plural(packing.length, 'packing item')}. They go to this trip’s Packing list (clothes to Clothing, the rest to Miscellaneous), not into the checklist. Items already on the list are skipped.`,
           confirmLabel: 'Add to Packing',
         });
         packed = ok ? { ...(await useUnifiedPackingStore.getState().addTemplateItems(tripId, packing)), declined: 0 } : { added: 0, skipped: 0, declined: packing.length };
@@ -61,7 +61,7 @@ export function ApplyTemplatesScreen({ tripId }: { tripId: string | undefined })
       setPackingResult(packed);
       setSelected([]);
     } catch (err) {
-      setError(toErrorMessage(err, 'Could not add tasks from the templates.'));
+      setError(toErrorMessage(err, 'Could not add tasks from the saved lists.'));
     } finally {
       setApplying(false);
     }
@@ -75,7 +75,7 @@ export function ApplyTemplatesScreen({ tripId }: { tripId: string | undefined })
           <View style={styles.footer}>
             <Button label={result || packingResult ? 'Back to trip' : 'Cancel'} variant="secondary" onPress={goBackOrHome} />
             <Button
-              label={selected.length > 1 ? `Add from ${selected.length} templates` : 'Add tasks'}
+              label={selected.length > 1 ? `Add from ${selected.length} saved lists` : 'Add tasks'}
               icon="playlist-plus"
               onPress={() => void apply()}
               disabled={selected.length === 0}
@@ -91,7 +91,7 @@ export function ApplyTemplatesScreen({ tripId }: { tripId: string | undefined })
         showBack
         backIcon="close"
         eyebrow={trip?.name}
-        title="Add from template"
+        title="Add a saved list"
         subtitle="Copies tasks into this trip; packing items go to the Packing list. Nothing already on the trip is changed, removed or unticked."
       />
 
@@ -129,15 +129,15 @@ export function ApplyTemplatesScreen({ tripId }: { tripId: string | undefined })
       {error ? <Notice tone="danger" title="Not added" message={error} /> : null}
 
       {status === 'error' ? (
-        <ErrorState message={loadError ?? 'Could not load templates.'} onRetry={() => void reload()} />
+        <ErrorState message={loadError ?? 'Could not load saved lists.'} onRetry={() => void reload()} />
       ) : status !== 'ready' ? (
-        <LoadingState label="Loading templates…" />
+        <LoadingState label="Loading saved lists…" />
       ) : templates.length === 0 ? (
         <EmptyState
           icon="file-document-multiple-outline"
-          title="No templates yet"
-          message="Create a reusable checklist, or save this trip's checklist as one from its dashboard."
-          action={{ label: 'Create a template', icon: 'plus', onPress: () => router.push('/templates/new') }}
+          title="No saved lists yet"
+          message="Make a list to use again and again, or save this trip's lists from its Prepare page."
+          action={{ label: 'Make a list', icon: 'plus', onPress: () => router.push('/templates/new') }}
         />
       ) : (
         <TemplatePicker

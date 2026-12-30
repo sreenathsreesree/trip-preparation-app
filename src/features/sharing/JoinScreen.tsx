@@ -10,13 +10,14 @@ import { isCloudConfigured } from '@/features/auth/supabase';
 import { toErrorMessage } from '@/lib/errors';
 import { spacing } from '@/theme';
 
+import { openTripHome } from '../trips/homeTripStore';
 import { parseInviteToken } from './inviteLinks';
 import { pendingInvite } from './pendingInviteStore';
 import { useSharingStore } from './sharingStore';
 
 /**
  * Opened from an invitation link (https://<host>/join/<token> or
- * tripprep://join/<token>), or from Trips → Join a trip with a pasted code or
+ * tripprep://join/<token>), or from the trip switcher with a pasted code or
  * link. Joining always needs an explicit tap; expiry, revocation and the use
  * limit are checked by the server when accepting.
  */
@@ -34,7 +35,7 @@ export function JoinScreen({ token, manual = false }: { token: string | undefine
     try {
       const tripId = await useSharingStore.getState().join(parsed);
       await pendingInvite.clear();
-      router.replace({ pathname: '/trips/[tripId]', params: { tripId } });
+      openTripHome(tripId);
     } catch (err) {
       setError(toErrorMessage(err, 'Could not join the trip.'));
     } finally {
@@ -44,7 +45,7 @@ export function JoinScreen({ token, manual = false }: { token: string | undefine
 
   return (
     <Screen testID="join-screen" bottomInset>
-      <ScreenHeader showBack title="Join a shared trip" />
+      <ScreenHeader showBack title="Join a friend’s trip" />
       {manual ? (
         <Card>
           <View style={styles.group}>

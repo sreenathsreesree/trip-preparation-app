@@ -169,12 +169,12 @@ export function draftToTripInput(draft: TripDraft, options: ValidationOptions): 
   };
 }
 
-/** Prefills the form from a saved trip; row keys are the saved ids. */
 /** What the user entered, without row keys, to tell whether a draft was changed. */
 export function draftFingerprint(draft: TripDraft): string {
   return JSON.stringify([draft.name.trim(), draft.startDate, draft.endDate, draft.transportMode, draft.category, draft.travellers.map((t) => [t.name.trim(), t.kind])]);
 }
 
+/** Prefills the form from a saved trip; row keys are the saved ids. */
 export function tripToDraft(trip: Trip): TripDraft {
   return {
     name: trip.name,
@@ -184,6 +184,14 @@ export function tripToDraft(trip: Trip): TripDraft {
     transportMode: trip.transportMode,
     category: trip.category,
   };
+}
+
+/** Name used when the user leaves it blank: the first place, or simply "My trip". */
+export function suggestedTripName(place: string): string {
+  const name = place.trim();
+  if (!name) return 'My trip';
+  const suffix = ' trip';
+  return `${name.slice(0, TRIP_LIMITS.nameMax - suffix.length).trim()}${suffix}`;
 }
 
 export function editMinStartDate(savedStart: ISODate, today: ISODate): ISODate {

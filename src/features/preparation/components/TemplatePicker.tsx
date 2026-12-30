@@ -15,7 +15,7 @@ export interface TemplatePickerProps {
 /** Multi-select list of checklist templates. */
 export function TemplatePicker({ templates, selectedIds, onToggle }: TemplatePickerProps) {
   return (
-    <View style={styles.list} accessibilityLabel="Checklist templates">
+    <View style={styles.list} accessibilityLabel="Saved lists">
       {templates.map((template) => {
         const selected = selectedIds.includes(template.id);
         return (

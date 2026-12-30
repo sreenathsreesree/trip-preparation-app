@@ -105,7 +105,7 @@ export function describeDeparture(stats: ReadinessStats): { title: string; detai
   const optionalLeft = openCount(stats.optional);
   switch (status) {
     case 'empty':
-      return { title: 'No checklist yet', detail: 'Add tasks to start tracking readiness.' };
+      return { title: 'Nothing on the lists yet', detail: 'Add what you need to do before you leave.' };
     case 'blocked':
       return {
         title: 'Not ready to depart',

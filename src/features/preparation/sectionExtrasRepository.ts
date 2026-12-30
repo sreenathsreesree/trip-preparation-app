@@ -233,7 +233,7 @@ export function createSectionExtrasRepository(db: Database, deps: { createId: ()
     async sectionForInventoryCategory(owner: ChecklistOwner, categoryId: string): Promise<{ sectionId: string; created: boolean }> {
       if (owner.type !== 'trip') throw new SectionExtrasError('Sections with settings are for trips.');
       const category = await db.getFirstAsync<{ name: string; icon: string }>('SELECT name, icon FROM inventory_categories WHERE id = ?', [categoryId]);
-      if (!category) throw new SectionExtrasError('That Inventory category no longer exists.');
+      if (!category) throw new SectionExtrasError('That gear category no longer exists.');
       const linked = await db.getFirstAsync<{ id: string }>(
         `SELECT s.id FROM checklist_sections s JOIN checklist_section_settings x ON x.section_id = s.id WHERE s.trip_id = ? AND x.inventory_category_id = ?`,
         [owner.id, categoryId],
@@ -383,14 +383,14 @@ export function createSectionExtrasRepository(db: Database, deps: { createId: ()
       if (!sectionId) throw new SectionExtrasError('That task no longer exists.');
       if (itemId) {
         const item = await db.getFirstAsync<{ id: string }>('SELECT id FROM inventory_items WHERE id = ?', [itemId]);
-        if (!item) throw new SectionExtrasError('That Inventory item no longer exists.');
+        if (!item) throw new SectionExtrasError('That gear item no longer exists.');
         const section = await db.getFirstAsync<{ kind: SectionKind; title: string }>('SELECT kind, title FROM checklist_sections WHERE id = ?', [sectionId]);
-        if (section && !holdsItems(section, await settingsRow(sectionId))) throw new SectionExtrasError('This section does not hold Inventory items.');
+        if (section && !holdsItems(section, await settingsRow(sectionId))) throw new SectionExtrasError('This section does not hold gear items.');
         const taken = await db.getFirstAsync<{ id: string }>(
           'SELECT l.task_id AS id FROM checklist_task_links l JOIN checklist_tasks t ON t.id = l.task_id WHERE t.section_id = ? AND l.inventory_item_id = ? AND l.task_id <> ?',
           [sectionId, itemId, taskId],
         );
-        if (taken) throw new SectionExtrasError('That Inventory item is already in this section.');
+        if (taken) throw new SectionExtrasError('That gear item is already in this section.');
       }
       await setLink(taskId, { inventoryItemId: itemId });
     },
@@ -416,7 +416,7 @@ export function createSectionExtrasRepository(db: Database, deps: { createId: ()
       if (!section) throw new SectionExtrasError('That section no longer exists.');
       const own = await settingsRow(sectionId);
       const allowed = own && own.holdsItems !== null ? own.holdsItems : supportsInventory(section.kind, section.title);
-      if (!allowed) throw new SectionExtrasError('Inventory items can’t be added to this section.');
+      if (!allowed) throw new SectionExtrasError('Gear items can’t be added to this section.');
       if (groupId) {
         const g = await db.getFirstAsync<{ section_id: string }>('SELECT section_id FROM checklist_groups WHERE id = ?', [groupId]);
         if (!g || g.section_id !== sectionId) throw new SectionExtrasError('Choose a group of this section.');

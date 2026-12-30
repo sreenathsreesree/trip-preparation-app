@@ -1,13 +1,21 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { AppState } from 'react-native';
 
 import { todayISO, type ISODate } from '@/lib/dates';
 
 import { isCurrentTrip } from './model';
 import { selectTripById, useTripsStore } from './tripsStore';
 
-/** Today's calendar date, fixed for the lifetime of the calling screen. */
+/** Today's calendar date. Checked again whenever the app comes back to the front, so a screen left open overnight counts the days right. */
 export function useToday(): ISODate {
-  return useMemo(() => todayISO(), []);
+  const [today, setToday] = useState(todayISO);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setToday(todayISO());
+    });
+    return () => subscription.remove();
+  }, []);
+  return today;
 }
 
 /** Ensures trips are loaded once the database is ready; safe to call from any screen. */

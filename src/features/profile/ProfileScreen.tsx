@@ -71,11 +71,12 @@ export function ProfileScreen() {
 
   return (
     <Screen testID="profile-screen">
-      <ScreenHeader eyebrow="Explorer" title="Profile" />
+      <ScreenHeader title="Profile" />
+      <Button label="How it works" icon="help-circle-outline" variant="secondary" onPress={() => router.push('/how-it-works')} fullWidth testID="profile-how-it-works" />
 
       <AccountCard />
       <BackupCard />
-      <Button label="Memories gallery" icon="image-multiple-outline" variant="secondary" onPress={() => router.push('/gallery')} fullWidth testID="profile-gallery" />
+      <Button label="Photos of all trips" icon="image-multiple-outline" variant="secondary" onPress={() => router.push('/gallery')} fullWidth testID="profile-gallery" />
 
       <View style={styles.group}>
         <AppText variant="label" tone="textMuted">
@@ -90,11 +91,11 @@ export function ProfileScreen() {
             <>
               <InfoRow label="Trips saved" value={stats ? String(stats.trips) : '…'} testID="profile-trip-count" />
               <View style={styles.divider} />
-              <InfoRow label="Trip checklist tasks" value={stats ? String(stats.items) : '…'} />
+              <InfoRow label="Tasks on your lists" value={stats ? String(stats.items) : '…'} />
               <View style={styles.divider} />
-              <InfoRow label="Checklist templates" value={stats ? String(stats.templates) : '…'} />
+              <InfoRow label="Saved lists" value={stats ? String(stats.templates) : '…'} />
               <View style={styles.divider} />
-              <InfoRow label="Inventory items" value={stats ? String(stats.inventory) : '…'} testID="profile-inventory-count" />
+              <InfoRow label="Gear items" value={stats ? String(stats.inventory) : '…'} testID="profile-inventory-count" />
             </>
           )}
         </Card>

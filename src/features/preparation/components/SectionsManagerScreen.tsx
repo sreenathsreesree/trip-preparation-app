@@ -113,7 +113,7 @@ export function SectionsManagerScreen({
       (await confirmAction({
         title: `Delete “${section.title}”?`,
         message: `This section and its ${taskCount} ${taskCount === 1 ? 'task' : 'tasks'} will be removed${
-          owner.type === 'trip' ? ' from this trip' : ' from this template'
+          owner.type === 'trip' ? ' from this trip' : ' from this saved list'
         }.`,
         confirmLabel: 'Delete section',
         destructive: true,

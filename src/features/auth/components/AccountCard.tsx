@@ -16,7 +16,7 @@ const NOTICES: Record<Exclude<AuthNotice, 'cancelled'>, { tone: 'info' | 'warnin
   signedOut: {
     tone: 'success',
     title: 'Signed out',
-    message: 'Your trips, checklists and inventory are still on this device.',
+    message: 'Your trips, checklists and gear are still on this device.',
   },
   signedOutOffline: {
     tone: 'info',

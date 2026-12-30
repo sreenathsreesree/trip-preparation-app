@@ -207,7 +207,7 @@ export function createPurchaseRepository(
 
     async addToInventory(id) {
       const row = await get(id);
-      if (row.inventory_item_id) throw new PackingError('Already added to your inventory.');
+      if (row.inventory_item_id) throw new PackingError('Already added to My gear.');
       if (row.status !== 'purchased' && row.status !== 'owned') {
         throw new PackingError('Mark it as purchased (or already owned) first.');
       }

@@ -8,6 +8,7 @@ import { ActionSheet, ErrorState, IconButton, LoadingState, OptionTile, Tag, typ
 import type { IconName } from '@/theme/icons';
 import { colors, spacing } from '@/theme';
 
+import { RoomTip } from '../help/RoomTip';
 import { usePlannerStore } from '../planner/plannerStore';
 import { useSharingStore, useTripSharing } from '../sharing/sharingStore';
 import { useToday, useTrip } from '../trips/hooks';
@@ -23,14 +24,14 @@ import { COMMON_CURRENCIES } from './money';
 
 export type WorkspaceTab = 'calculator' | 'expenses' | 'overview' | 'balances' | 'budget' | 'tools';
 
-/** The calculator's sections, all inside one screen (no extra navigation). */
+/** Everything about money, inside one screen (no extra navigation). */
 export const WORKSPACE_TABS: readonly { value: WorkspaceTab; label: string; icon: IconName }[] = [
-  { value: 'calculator', label: 'Calculator', icon: 'calculator-variant-outline' },
   { value: 'expenses', label: 'Expenses', icon: 'receipt-text-outline' },
-  { value: 'overview', label: 'Overview', icon: 'chart-donut' },
   { value: 'balances', label: 'Split & settle', icon: 'scale-balance' },
   { value: 'budget', label: 'Budget', icon: 'target' },
-  { value: 'tools', label: 'Travel tools', icon: 'toolbox-outline' },
+  { value: 'overview', label: 'Overview', icon: 'chart-donut' },
+  { value: 'tools', label: 'Fuel & tools', icon: 'gas-station-outline' },
+  { value: 'calculator', label: 'Calculator', icon: 'calculator-variant-outline' },
 ];
 export const isWorkspaceTab = (v: unknown): v is WorkspaceTab => WORKSPACE_TABS.some((t) => t.value === v);
 
@@ -68,8 +69,8 @@ export function WorkspaceScreen({ tripId, initialTab = 'expenses' }: { tripId: s
     <Screen testID="calc-workspace" bottomInset onRefresh={() => tripId && void useExpenseStore.getState().load(tripId)}>
       <ScreenHeader
         showBack
-        eyebrow="Trip calculator"
-        title={trip?.name ?? 'Trip'}
+        eyebrow={trip?.name}
+        title="Money"
         trailing={ws ? <IconButton icon="cash-multiple" accessibilityLabel={`Default currency ${ws.currency}`} onPress={() => setChoosingCurrency(true)} testID="calc-currency" /> : undefined}
       />
       {ws ? (
@@ -84,7 +85,8 @@ export function WorkspaceScreen({ tripId, initialTab = 'expenses' }: { tripId: s
           ) : null}
         </View>
       ) : null}
-      <View style={styles.sections} accessibilityRole="tablist" accessibilityLabel="Calculator sections" testID="calc-sections">
+      <RoomTip id="money" text="Add what you spend and who shared it. Split & settle shows who owes whom." />
+      <View style={styles.sections} accessibilityRole="tablist" accessibilityLabel="Money sections" testID="calc-sections">
         {WORKSPACE_TABS.map((t) => (
           <OptionTile key={t.value} layout="chip" label={t.label} icon={t.icon} selected={tab === t.value} onPress={() => setTab(t.value)} testID={`calc-tab-${t.value}`} />
         ))}

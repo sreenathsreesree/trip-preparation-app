@@ -6,10 +6,13 @@ import { Screen } from '@/components/layout/Screen';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { AppText, Button, EmptyState, ErrorState, LoadingState, Notice, SegmentedControl, type SegmentOption } from '@/components/ui';
 import { toErrorMessage } from '@/lib/errors';
+import { countOf } from '@/lib/text';
 import { spacing } from '@/theme';
 
 import { useTrip } from '../trips/hooks';
 import type { TripSummary } from '../trips/model';
+import { RoomTip } from '../help/RoomTip';
+import { TripWeatherCard } from '../weather/components/TripWeatherCard';
 import type { ScrollBinding } from './components/DraggableList';
 import { useNodeActions } from './components/NodeActions';
 import { PlanTree } from './components/PlanTree';
@@ -18,8 +21,8 @@ import { RouteTab } from './components/RouteTab';
 import { buildTree, type TripPlan } from './model';
 import { usePlannerStore, useTripPlan } from './plannerStore';
 
-export type PlannerTab = 'destinations' | 'route' | 'navigation';
-export const isPlannerTab = (v: unknown): v is PlannerTab => v === 'destinations' || v === 'route' || v === 'navigation';
+export type PlannerTab = 'destinations' | 'route' | 'navigation' | 'weather';
+export const isPlannerTab = (v: unknown): v is PlannerTab => v === 'destinations' || v === 'route' || v === 'navigation' || v === 'weather';
 
 function PlannerBody({ trip, initialTab }: { trip: TripSummary; initialTab: PlannerTab }) {
   const state = useTripPlan(trip.id);
@@ -68,14 +71,15 @@ function PlannerBody({ trip, initialTab }: { trip: TripSummary; initialTab: Plan
   const addDestination = () => router.push({ pathname: '/trips/[tripId]/plan/add', params: { tripId: trip.id } });
 
   const tabs: SegmentOption<PlannerTab>[] = [
-    { value: 'destinations', label: 'Destinations' },
-    { value: 'route', label: `Route${plan && plan.route.length ? ` ${plan.route.length}` : ''}` },
-    { value: 'navigation', label: 'Navigation' },
+    { value: 'destinations', label: 'Places' },
+    { value: 'route', label: 'Route' },
+    { value: 'navigation', label: 'Navigate' },
+    { value: 'weather', label: 'Weather' },
   ];
 
   const destinations = (current: TripPlan) => (
     <>
-      <Button label="Add destination" icon="map-marker-plus-outline" onPress={addDestination} fullWidth testID="planner-add" />
+      <Button label="Add a place" icon="map-marker-plus-outline" onPress={addDestination} fullWidth testID="planner-add" />
       <Button
         label="Import plan from PDF"
         icon="file-pdf-box"
@@ -89,9 +93,9 @@ function PlannerBody({ trip, initialTab }: { trip: TripSummary; initialTab: Plan
       {total === 0 ? (
         <EmptyState
           icon="map-marker-plus-outline"
-          title="No destinations yet"
-          message="Add the main places of this trip — a city, a region, a national park. Then add attractions, viewpoints or stays inside them, and choose which ones make up your route."
-          action={{ label: 'Add destination', icon: 'plus', onPress: addDestination }}
+          title="No places yet"
+          message="Start with a main place, like a city or a national park. Then add the sights and stays inside it."
+          action={{ label: 'Add a place', icon: 'plus', onPress: addDestination }}
           testID="planner-empty"
         />
       ) : (
@@ -138,8 +142,8 @@ function PlannerBody({ trip, initialTab }: { trip: TripSummary; initialTab: Plan
             testID="planner-tree"
           />
           <AppText variant="caption" tone="textMuted">
-            Drag the handle to reorder, drop onto a place to put it inside, or next to a main destination to make it
-            one. Expand a place to add places inside it. Organising here never changes your route or Navigation.
+            Drag the handle to reorder, or drop one place onto another to put it inside. The order here does not change
+            your route.
           </AppText>
         </>
       )}
@@ -160,15 +164,17 @@ function PlannerBody({ trip, initialTab }: { trip: TripSummary; initialTab: Plan
       <ScreenHeader
         showBack
         eyebrow={trip.name}
-        title="Destination planner"
+        title="Plan"
         subtitle={
           plan
             ? total === 0
               ? 'Nothing planned yet'
-              : `${mains} main ${mains === 1 ? 'destination' : 'destinations'} · ${total} ${total === 1 ? 'place' : 'places'} · ${plan.route.length} route ${plan.route.length === 1 ? 'stop' : 'stops'}`
+              : `${total > mains ? `${countOf(mains, 'main place')}, ${total - mains} inside` : countOf(total, 'place')} · ${countOf(plan.route.length, 'stop')} on the route`
             : undefined
         }
       />
+
+      <RoomTip id="plan" text="Add the places you want to see. Route is the order you visit them; Navigate opens the way in Google Maps." />
 
       {state.status === 'error' && !plan ? (
         <ErrorState message={state.error ?? 'Could not load the plan.'} onRetry={() => void usePlannerStore.getState().load(trip.id)} />
@@ -176,7 +182,7 @@ function PlannerBody({ trip, initialTab }: { trip: TripSummary; initialTab: Plan
         <LoadingState label="Loading plan…" />
       ) : (
         <>
-          <SegmentedControl options={tabs} value={tab} onChange={setTab} accessibilityLabel="Planner sections" />
+          <SegmentedControl options={tabs} value={tab} onChange={setTab} accessibilityLabel="Plan sections" />
           {tab === 'route' ? (
             <RouteTab tripId={trip.id} plan={plan} visited={visited} scroll={scroll} onDragActiveChange={setDragging} />
           ) : tab === 'navigation' ? (
@@ -188,6 +194,8 @@ function PlannerBody({ trip, initialTab }: { trip: TripSummary; initialTab: Plan
               scroll={scroll}
               onDragActiveChange={setDragging}
             />
+          ) : tab === 'weather' ? (
+            <TripWeatherCard trip={trip} />
           ) : (
             destinations(plan)
           )}
@@ -203,7 +211,7 @@ export function PlannerScreen({ tripId, initialTab }: { tripId: string | undefin
   if (trip) return <PlannerBody trip={trip} initialTab={isPlannerTab(initialTab) ? initialTab : 'destinations'} />;
   return (
     <Screen bottomInset>
-      <ScreenHeader showBack title="Destination planner" />
+      <ScreenHeader showBack title="Plan" />
       {status === 'error' ? (
         <ErrorState message={error ?? 'Could not load your trips.'} onRetry={() => void reload()} />
       ) : status === 'ready' ? (

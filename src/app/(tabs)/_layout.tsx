@@ -8,9 +8,7 @@ import { colors } from '@/theme';
 
 const TAB_ICONS: Record<string, TabIconSet> = {
   index: { icon: 'home-variant-outline', activeIcon: 'home-variant' },
-  trips: { icon: 'map-marker-path', activeIcon: 'map-marker-path' },
   inventory: { icon: 'bag-personal-outline', activeIcon: 'bag-personal' },
-  checklists: { icon: 'clipboard-check-outline', activeIcon: 'clipboard-check' },
   profile: { icon: 'account-circle-outline', activeIcon: 'account-circle' },
 };
 
@@ -23,10 +21,8 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: colors.background },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Home' }} />
-      <Tabs.Screen name="trips" options={{ title: 'Trips' }} />
-      <Tabs.Screen name="inventory" options={{ title: 'Inventory' }} />
-      <Tabs.Screen name="checklists" options={{ title: 'Checklists' }} />
+      <Tabs.Screen name="index" options={{ title: 'Trip' }} />
+      <Tabs.Screen name="inventory" options={{ title: 'My gear' }} />
       <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
     </Tabs>
   );

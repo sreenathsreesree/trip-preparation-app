@@ -21,7 +21,7 @@ export function AccountScreen() {
   const onSignOut = async () => {
     const confirmed = await confirmAction({
       title: 'Sign out?',
-      message: 'Your trips, checklists and inventory stay on this device. You can sign in again at any time.',
+      message: 'Your trips, checklists and gear stay on this device. You can sign in again at any time.',
       confirmLabel: 'Sign out',
     });
     if (confirmed) await signOut();

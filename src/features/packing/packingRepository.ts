@@ -304,7 +304,7 @@ export async function insertEntry(
       'SELECT name, category_id, archived_at FROM inventory_items WHERE id = ?',
       [input.inventoryItemId],
     );
-    if (!item) throw new PackingError('That inventory item no longer exists.');
+    if (!item) throw new PackingError('That gear item no longer exists.');
     if (item.archived_at) throw new PackingError(`${item.name} is archived. Restore it before packing it.`);
     name = name || item.name;
     if (input.categoryId === undefined) categoryId = item.category_id;

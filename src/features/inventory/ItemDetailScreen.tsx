@@ -115,7 +115,7 @@ export function ItemDetailScreen({ itemId }: { itemId: string | undefined }) {
           tone="info"
           icon="archive-outline"
           title="Archived"
-          message="Hidden from your active inventory and cannot be packed."
+          message="Hidden from My gear and cannot be packed."
           action={{
             label: 'Restore',
             icon: 'archive-arrow-up-outline',

@@ -72,7 +72,7 @@ export function SettleScreen({ tripId, from, to, amount, currency }: { tripId: s
 
   return (
     <Screen testID="calc-settle" bottomInset>
-      <ScreenHeader showBack eyebrow="Trip calculator" title="Record a payment" />
+      <ScreenHeader showBack eyebrow="Money" title="Record a payment" />
       {ws.groupReadOnly ? <Notice tone="info" title="View only" message="Only the trip’s owner and editors can record payments." /> : null}
       <Picker label="Who paid" value={fromId} onChange={setFrom} prefix="calc-settle-from" people={people} />
       <Picker label="Who received it" value={toId} onChange={setTo} prefix="calc-settle-to" people={people} />

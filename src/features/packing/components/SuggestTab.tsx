@@ -184,7 +184,7 @@ export function SuggestTab({
             </AppText>
             {essentials.length > 1 ? (
               <Button
-                label={`Add ${essentials.length} essentials`}
+                label={`Add the ${essentials.length} must-haves`}
                 icon="check-all"
                 size="sm"
                 variant="ghost"
@@ -195,7 +195,7 @@ export function SuggestTab({
                         tripId,
                         essentials.map((r) => r.id),
                       ),
-                    'Could not add the essentials.',
+                    'Could not add the must-haves.',
                   )
                 }
                 testID="suggest-accept-essentials"

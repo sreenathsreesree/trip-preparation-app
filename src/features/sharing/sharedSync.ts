@@ -113,7 +113,7 @@ export async function syncSharedTrip(
       for (const item of await deps.group.pending(tripId)) {
         const allowed = item.kind === 'readiness' ? item.id === deps.accountId : me.role === 'owner' || me.role === 'editor';
         if (!allowed) {
-          await deps.group.markFailed(tripId, item.id, 'Only the owner and editors can change the Group Trip.');
+          await deps.group.markFailed(tripId, item.id, 'Only the owner and editors can change what the group shares.');
           continue;
         }
         try {

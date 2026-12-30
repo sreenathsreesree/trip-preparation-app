@@ -20,7 +20,7 @@ export function CategoryShortcut({ tripId, section }: { tripId: string; section:
     section.kind === 'packing'
       ? { label: 'Open the packing list (bags and quantities)', icon: 'bag-suitcase-outline' as const, go: () => router.push({ pathname: '/trips/[tripId]/packing', params: { tripId } }) }
       : isClothingSection(section)
-        ? { label: 'Bags and packed status (Clothing & luggage)', icon: 'tshirt-crew-outline' as const, go: () => router.push({ pathname: '/trips/[tripId]/clothing', params: { tripId } }) }
+        ? { label: 'Open Clothing in Packing', icon: 'tshirt-crew-outline' as const, go: () => router.push({ pathname: '/trips/[tripId]/clothing', params: { tripId } }) }
         : section.kind === 'shopping'
           ? { label: 'Open the shopping list', icon: 'cart-outline' as const, go: () => router.push('/inventory/shopping') }
           : null;
@@ -189,9 +189,9 @@ export function InventoryPicker({
     <Card variant="outline" testID="section-inventory">
       <View style={styles.group}>
         <AppText variant="label" tone="textSecondary">
-          Add from Inventory
+          Add from My gear
         </AppText>
-        <SearchField value={query} onChangeText={setQuery} placeholder="Search your inventory" testID="section-inventory-search" />
+        <SearchField value={query} onChangeText={setQuery} placeholder="Search My gear" testID="section-inventory-search" />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
           <OptionTile layout="chip" role="radio" label="All" icon="archive-outline" selected={browse === null} onPress={() => setBrowse(null)} testID="section-inventory-category-all" />
           {categories
@@ -202,14 +202,14 @@ export function InventoryPicker({
         </ScrollView>
         {status !== 'ready' && items.length === 0 ? (
           <AppText variant="caption" tone="textMuted">
-            Loading your inventory…
+            Loading My gear…
           </AppText>
         ) : visible.length === 0 ? (
           <View style={styles.group}>
             <AppText variant="caption" tone="textMuted" testID="section-inventory-empty">
-              {items.length === 0 ? 'Your Inventory is empty. Add the things you own there first, or add tasks by hand above.' : 'No matching items.'}
+              {items.length === 0 ? 'My gear is empty. Add the things you own there first, or add tasks by hand above.' : 'No matching items.'}
             </AppText>
-            {items.length === 0 ? <Button label="Open Inventory" icon="archive-outline" variant="ghost" size="sm" onPress={() => router.push('/inventory')} style={styles.left} /> : null}
+            {items.length === 0 ? <Button label="Open My gear" icon="archive-outline" variant="ghost" size="sm" onPress={() => router.push('/inventory')} style={styles.left} /> : null}
           </View>
         ) : (
           visible.map((i) => {
@@ -260,7 +260,7 @@ export function InventoryPicker({
               .addFromInventory(owner, section.id, groupId, Object.entries(chosen).map(([itemId, quantity]) => ({ itemId, quantity })))
               .then((r) => {
                 setChosen({});
-                onDone(`${r.added} added from Inventory${r.skipped ? `, ${r.skipped} already here` : ''}. Your Inventory is unchanged.`);
+                onDone(`${r.added} added from My gear${r.skipped ? `, ${r.skipped} already here` : ''}. My gear is unchanged.`);
               })
               .catch((e: unknown) => setError(toErrorMessage(e, 'Could not add them.')))
               .finally(() => setBusy(false));

@@ -222,7 +222,7 @@ export function ClothingScreen({ tripId }: { tripId: string | undefined }) {
           )}
           {error ? <Notice tone="danger" title={error} testID="clothing-error" /> : null}
           <AppText variant="caption" tone="textMuted">
-            Clothing is personal: it stays on your packing list and is never shown in a Group Trip. Items picked from your Inventory stay in your Inventory.
+            Clothing is personal: it stays on your packing list and is never shown to the group. Items picked from My gear stay in My gear.
           </AppText>
         </>
       )}

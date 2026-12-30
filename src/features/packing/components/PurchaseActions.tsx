@@ -49,11 +49,11 @@ export function usePurchaseActions() {
     if ((p.status === 'purchased' || p.status === 'owned') && !p.inventoryItemId) {
       actions.push({
         key: 'inventory',
-        label: 'Add to my inventory',
+        label: 'Add to My gear',
         icon: 'archive-plus-outline',
         description: 'Keep it for future trips',
         onPress: () =>
-          run(() => store().purchaseToInventory(p.tripId, p.id), 'Could not add it to your inventory.', `${p.name} added to your inventory.`),
+          run(() => store().purchaseToInventory(p.tripId, p.id), 'Could not add it to My gear.', `${p.name} added to My gear.`),
       });
     }
     if (p.tripId && !p.packingEntryId && p.status !== 'needed' && p.status !== 'skipped') {
@@ -62,7 +62,7 @@ export function usePurchaseActions() {
         key: 'trip',
         label: `Add to ${p.tripName} packing list`,
         icon: 'bag-personal-plus-outline',
-        description: p.inventoryItemId ? 'Linked to your inventory item, not yet packed' : 'As a one-time item, not yet packed',
+        description: p.inventoryItemId ? 'It is in My gear, not packed yet' : 'As a one-time item, not yet packed',
         onPress: () =>
           run(() => store().purchaseToTrip(tripId, p.id), 'Could not add it to the packing list.', `${p.name} added to the packing list.`),
       });
@@ -76,7 +76,7 @@ export function usePurchaseActions() {
         run(async () => {
           const ok = await confirmAction({
             title: `Remove "${p.name}"?`,
-            message: 'It disappears from the shopping list and its history. Items already added to your inventory or a packing list stay there.',
+            message: 'It disappears from the shopping list and its history. Items already added to My gear or a packing list stay there.',
             confirmLabel: 'Remove',
             destructive: true,
           });

@@ -128,9 +128,11 @@ export default function RootLayout() {
             }}
           >
             <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="trips/index" />
             <Stack.Screen name="trips/new" options={{ presentation: 'modal' }} />
             <Stack.Screen name="trips/[tripId]/index" />
             <Stack.Screen name="trips/[tripId]/edit" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="trips/[tripId]/prepare" />
             <Stack.Screen name="trips/[tripId]/sections/index" />
             <Stack.Screen name="trips/[tripId]/sections/[sectionId]" />
             <Stack.Screen name="trips/[tripId]/tasks/[taskId]" options={{ presentation: 'modal' }} />
@@ -154,11 +156,13 @@ export default function RootLayout() {
             <Stack.Screen name="inventory/categories/new" options={{ presentation: 'modal' }} />
             <Stack.Screen name="inventory/categories/[categoryId]" options={{ presentation: 'modal' }} />
             <Stack.Screen name="inventory/shopping" />
+            <Stack.Screen name="templates/index" />
             <Stack.Screen name="templates/new" options={{ presentation: 'modal' }} />
             <Stack.Screen name="templates/[templateId]/index" />
             <Stack.Screen name="templates/[templateId]/edit" options={{ presentation: 'modal' }} />
             <Stack.Screen name="templates/[templateId]/sections" />
             <Stack.Screen name="templates/[templateId]/tasks/[taskId]" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="how-it-works" />
             <Stack.Screen name="privacy" />
             <Stack.Screen name="auth/sign-in" options={{ presentation: 'modal' }} />
             <Stack.Screen name="auth/callback" options={{ animation: 'fade' }} />

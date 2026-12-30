@@ -11,7 +11,7 @@ import { afterSignInPath } from '../sharing/pendingInviteStore';
 import { useAuthStore } from './authStore';
 
 const POINTS = [
-  { icon: 'cellphone-check', text: 'Your trips, checklists and inventory stay on this device, exactly as they are.' },
+  { icon: 'cellphone-check', text: 'Your trips, checklists and gear stay on this device, exactly as they are.' },
   { icon: 'cloud-lock-outline', text: 'Nothing is uploaded yet. Cloud backup and sync arrive in a later update.' },
   { icon: 'shield-account-outline', text: 'Google only confirms who you are. Trip Prep never sees your password.' },
 ] as const;

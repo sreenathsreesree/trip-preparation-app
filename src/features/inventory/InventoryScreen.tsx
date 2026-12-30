@@ -17,6 +17,7 @@ import {
 import { toErrorMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme';
 
+import { RoomTip } from '../help/RoomTip';
 import { CategoryFolderCard, ItemCard, ItemRow } from './components/ItemViews';
 import { FilterBar } from './components/FilterBar';
 import { useItemActions } from './components/ItemActions';
@@ -139,17 +140,18 @@ export function InventoryScreen() {
   return (
     <Screen testID="inventory-screen" onRefresh={() => void load()}>
       <ScreenHeader
-        eyebrow="Gear locker"
-        title="Inventory"
+        title="My gear"
+        subtitle="Things you own, ready for every trip."
         trailing={<Button label="Add item" icon="plus" size="sm" onPress={addItem} testID="inventory-add" />}
       />
 
       {status === 'error' ? (
-        <ErrorState message={error ?? 'Could not load your inventory.'} onRetry={() => void load()} />
+        <ErrorState message={error ?? 'Could not load My gear.'} onRetry={() => void load()} />
       ) : status !== 'ready' ? (
-        <LoadingState label="Loading inventory…" />
+        <LoadingState label="Loading gear…" />
       ) : (
         <>
+          <RoomTip id="gear" text="Save the things you own here once. On each trip you just pick from them." />
           <View style={styles.summary}>
             <AppText variant="caption" tone="textSecondary" style={styles.flex}>
               {stats.items} {stats.items === 1 ? 'item' : 'items'} · {stats.units} units · {maps.topLevel.length} categories
@@ -166,17 +168,25 @@ export function InventoryScreen() {
               testID="manage-categories"
             />
             <Button
-              label="Shopping list"
+              label="Things to buy"
               icon="cart-outline"
               variant="secondary"
               size="sm"
               onPress={() => router.push('/inventory/shopping')}
               testID="open-shopping"
             />
+            <Button
+              label="My saved lists"
+              icon="file-document-multiple-outline"
+              variant="secondary"
+              size="sm"
+              onPress={() => router.push('/templates')}
+              testID="open-saved-lists"
+            />
           </View>
 
           <SegmentedControl<InventoryView>
-            accessibilityLabel="Inventory view"
+            accessibilityLabel="My gear view"
             value={view}
             onChange={setView}
             options={[
@@ -189,8 +199,8 @@ export function InventoryScreen() {
           {items.length === 0 ? (
             <EmptyState
               icon="bag-personal-outline"
-              title="Start your gear locker"
-              message="Add the things you travel with once — clothes, chargers, documents, gear — and reuse them on every trip's packing list."
+              title="Add the things you travel with"
+              message="Save your clothes, chargers and gear once, then pick them for any trip's packing list."
               action={{ label: 'Add your first item', icon: 'plus', onPress: addItem }}
               testID="inventory-empty"
             />

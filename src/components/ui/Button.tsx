@@ -1,14 +1,15 @@
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { impactFeedback } from '@/lib/haptics';
-import { colors, radii, sizes, spacing, type ColorToken } from '@/theme';
+import { colors, radii, sizes, spacing, withAlpha, type ColorToken } from '@/theme';
 import type { IconName } from '@/theme/icons';
 
 import { AppText } from './AppText';
 import { Icon } from './Icon';
 import { PressableScale } from './PressableScale';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+/** `onAccent` and `onAccentQuiet` sit on a Signal Lime surface (the “Do this next” card). */
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'onAccent' | 'onAccentQuiet';
 export type ButtonSize = 'md' | 'sm';
 
 export interface ButtonProps {
@@ -53,6 +54,18 @@ const VARIANTS: Record<
     pressed: colors.dangerSoft,
     border: colors.danger,
     text: 'danger',
+  },
+  onAccent: {
+    background: colors.textOnAccent,
+    pressed: colors.surfaceRaised,
+    border: colors.textOnAccent,
+    text: 'textPrimary',
+  },
+  onAccentQuiet: {
+    background: 'transparent',
+    pressed: withAlpha(colors.textOnAccent, 0.12),
+    border: withAlpha(colors.textOnAccent, 0.45),
+    text: 'textOnAccent',
   },
 };
 

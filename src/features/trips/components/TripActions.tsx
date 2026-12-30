@@ -8,6 +8,7 @@ import { successFeedback } from '@/lib/haptics';
 
 import { useChecklistStore } from '../../preparation/checklistStore';
 import { tripOwner } from '../../preparation/model';
+import { openTripHome } from '../homeTripStore';
 import { formatRoute, getTripLifecycle, type TripSummary } from '../model';
 import { useTripsStore } from '../tripsStore';
 
@@ -47,8 +48,8 @@ export function useTripActions(trip: TripSummary | undefined, options: TripActio
       // Deleting only this device's copy would leave the shared trip (and its members) behind.
       setError(
         impact.sharedRole === 'owner'
-          ? 'This trip is shared. Open Share trip and choose Stop sharing first, then delete it.'
-          : 'This trip is shared with you. Open Share trip and choose Leave trip first, then delete it.',
+          ? 'This trip is shared. Open Invite people and choose Stop sharing first, then delete it.'
+          : 'This trip is shared with you. Open Invite people and choose Leave trip first, then delete it.',
       );
       return;
     }
@@ -65,7 +66,7 @@ export function useTripActions(trip: TripSummary | undefined, options: TripActio
         (personal.length > 0
           ? `It also deletes ${personal.join(', ')}${impact.photos ? ' (copies already in your Google Drive stay there)' : ''}. `
           : '') +
-        'This cannot be undone. Archive the trip instead if you might need it again.',
+        'This cannot be undone. Put the trip away instead if you might need it again.',
       confirmLabel: 'Delete permanently',
       destructive: true,
     });
@@ -80,84 +81,63 @@ export function useTripActions(trip: TripSummary | undefined, options: TripActio
     const lifecycle = getTripLifecycle(trip);
     actions.push(
       {
-        key: 'plan',
-        label: 'Plan destinations',
-        icon: 'map-search-outline',
-        description: 'Main destinations, places inside them and your route',
-        onPress: () => router.push({ pathname: '/trips/[tripId]/plan', params: { tripId: trip.id } }),
-      },
-      {
-        key: 'calculator',
-        label: 'Trip calculator',
-        icon: 'calculator-variant-outline',
-        description: 'Expenses, splits, budget and travel costs',
-        onPress: () => router.push({ pathname: '/calculator/[tripId]', params: { tripId: trip.id } }),
-      },
-      {
         key: 'share',
-        label: 'Share trip',
+        label: 'Invite people',
         icon: 'account-multiple-plus-outline',
-        description: 'Invite people; you choose what they see',
+        description: 'Travel together; you choose what they see',
         onPress: () => router.push({ pathname: '/trips/[tripId]/share', params: { tripId: trip.id } }),
       },
       {
-        key: 'journal',
-        label: 'Journey journal',
-        icon: 'book-open-page-variant-outline',
-        description: 'Day-by-day entries and photos',
-        onPress: () => router.push({ pathname: '/trips/[tripId]/journal', params: { tripId: trip.id } }),
-      },
-      {
         key: 'edit',
-        label: 'Edit trip details',
+        label: 'Change trip details',
         icon: 'pencil-outline',
         description: 'Name, dates, travellers, transport',
         onPress: () => router.push({ pathname: '/trips/[tripId]/edit', params: { tripId: trip.id } }),
       },
       {
         key: 'duplicate',
-        label: 'Duplicate trip',
+        label: 'Copy this trip',
         icon: 'content-copy',
-        description: 'Copies details and checklist, with nothing ticked',
+        description: 'Same details and lists, with nothing ticked',
         onPress: () =>
           void run(async () => {
             const copy = await store().duplicate(trip.id);
             successFeedback();
-            router.push({ pathname: '/trips/[tripId]', params: { tripId: copy.id } });
-          }, 'Could not duplicate the trip.'),
+            openTripHome(copy.id);
+          }, 'Could not copy the trip.'),
       },
       lifecycle === 'completed' || trip.completedAt
         ? {
             key: 'reopen',
             label: 'Reopen trip',
             icon: 'restore',
-            description: 'Move it back to active trips',
+            description: 'Move it back to your current trips',
             onPress: () => void run(() => store().setCompleted(trip.id, false), 'Could not reopen the trip.'),
           }
         : {
             key: 'complete',
-            label: 'Mark as completed',
+            label: 'Finish trip',
             icon: 'flag-checkered',
-            description: 'Moves it to completed trips; you can reopen it',
+            description: 'Moves it to finished trips; you can reopen it',
             onPress: () =>
               void run(async () => {
                 await store().setCompleted(trip.id, true);
                 successFeedback();
-              }, 'Could not complete the trip.'),
+              }, 'Could not finish the trip.'),
           },
       trip.archivedAt
         ? {
             key: 'restore',
-            label: 'Restore from archive',
+            label: 'Bring back',
             icon: 'archive-arrow-up-outline',
-            onPress: () => void run(() => store().setArchived(trip.id, false), 'Could not restore the trip.'),
+            onPress: () => void run(() => store().setArchived(trip.id, false), 'Could not bring the trip back.'),
           }
         : {
             key: 'archive',
-            label: 'Archive trip',
+            label: 'Put away',
             icon: 'archive-arrow-down-outline',
-            description: 'Hides it from active lists; restore any time',
-            onPress: () => void run(() => store().setArchived(trip.id, true), 'Could not archive the trip.'),
+            description: 'Hides it from the Trip tab; bring it back any time',
+            onPress: () => void run(() => store().setArchived(trip.id, true), 'Could not put the trip away.'),
           },
       {
         key: 'delete',

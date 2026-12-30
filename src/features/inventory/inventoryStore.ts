@@ -80,7 +80,7 @@ export const useInventoryStore = accountScoped(create<InventoryState>()((set, ge
       try {
         await refresh();
       } catch (error) {
-        set({ status: 'error', error: toErrorMessage(error, 'Could not load your inventory.') });
+        set({ status: 'error', error: toErrorMessage(error, 'Could not load My gear.') });
       }
     },
 

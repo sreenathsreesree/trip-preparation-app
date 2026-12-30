@@ -117,7 +117,7 @@ function Form({ itemId, initial }: { itemId: string | null; initial: ItemInput }
         <View style={styles.footer}>
           <Button label="Cancel" variant="secondary" onPress={goBackOrHome} disabled={saving} />
           <Button
-            label={itemId ? 'Save changes' : 'Add to inventory'}
+            label={itemId ? 'Save changes' : 'Add to My gear'}
             icon="content-save-outline"
             onPress={() => void save()}
             loading={saving}
@@ -127,7 +127,7 @@ function Form({ itemId, initial }: { itemId: string | null; initial: ItemInput }
         </View>
       }
     >
-      <ScreenHeader showBack backIcon="close" eyebrow="Inventory" title={itemId ? 'Edit item' : 'New item'} />
+      <ScreenHeader showBack backIcon="close" eyebrow="My gear" title={itemId ? 'Edit item' : 'New item'} />
 
       <TextField
         label="Name"

@@ -52,9 +52,9 @@ function ConflictBanner({ item, onResolve }: { item: GroupItem; onResolve: (c: '
 }
 
 /**
- * Group Trip: what the members of a shared trip share — itinerary, route and
+ * Travel together: what the members of a shared trip share — itinerary, route and
  * navigation, group checklist, documents and bookings, notes, and who is
- * ready. Private preparation stays in My Trip. Owners and editors change it;
+ * ready. Private preparation stays under Prepare. Owners and editors change it;
  * viewers read it; everyone sets their own "ready".
  */
 export function GroupTripScreen({ tripId }: { tripId: string }) {
@@ -121,11 +121,11 @@ export function GroupTripScreen({ tripId }: { tripId: string }) {
   if (!sharing.space || role === 'removed') {
     return (
       <Screen testID="group-trip-screen">
-        <ScreenHeader showBack title="Group Trip" />
+        <ScreenHeader showBack title="Travel together" />
         <EmptyState
           icon="account-group-outline"
           title={role === 'removed' ? 'You are no longer a member' : 'This trip is not shared'}
-          message={role === 'removed' ? 'Your own copy of the trip stays in My Trip.' : 'Share the trip to plan it together. Your private preparation stays in My Trip.'}
+          message={role === 'removed' ? 'Your own copy of the trip stays on this phone.' : 'Invite the people travelling with you. You then share the plan, one list, bookings and notes. Your packing and private papers stay yours.'}
           action={role === 'removed' ? undefined : { label: 'Share this trip', icon: 'account-plus-outline', onPress: () => router.push({ pathname: '/trips/[tripId]/share', params: { tripId } }) }}
           testID="group-not-shared"
         />
@@ -144,8 +144,8 @@ export function GroupTripScreen({ tripId }: { tripId: string }) {
 
   return (
     <Screen testID="group-trip-screen">
-      <ScreenHeader showBack eyebrow={`Group Trip · ${role}`} title="Plan together" subtitle="Shared with every member. Private preparation stays in My Trip." />
-      {!canEdit ? <Notice tone="info" title="View only" message="Viewers can read the Group Trip and set whether they are ready." testID="group-viewer" /> : null}
+      <ScreenHeader showBack eyebrow={`Travel together · ${role}`} title="Shared with everyone" subtitle="All members see this. Your packing and private papers stay yours." />
+      {!canEdit ? <Notice tone="info" title="View only" message="You can read everything here and say when you are ready." testID="group-viewer" /> : null}
       {pendingCount > 0 ? (
         <AppText variant="caption" tone="textMuted" testID="group-pending">
           {countOf(pendingCount, 'change')} waiting to sync{sharing.error ? ` — ${sharing.error}` : ''}.
@@ -163,7 +163,7 @@ export function GroupTripScreen({ tripId }: { tripId: string }) {
         ]}
         value={section}
         onChange={setSection}
-        accessibilityLabel="Group Trip section"
+        accessibilityLabel="Shared parts"
       />
 
       {section === 'itinerary' ? (
@@ -243,7 +243,7 @@ export function GroupTripScreen({ tripId }: { tripId: string }) {
                   </Card>
                 ))}
               <Button
-                label="Add the group plan to My Trip"
+                label="Copy the group plan to my plan"
                 icon="content-copy"
                 variant="ghost"
                 onPress={() =>
@@ -308,7 +308,7 @@ export function GroupTripScreen({ tripId }: { tripId: string }) {
             </Card>
           ) : null}
           <AppText variant="caption" tone="textMuted">
-            Your personal packing and checklist are in My Trip and are never shared.
+            Your own packing and lists stay on your phone, under Prepare. They are never shared.
           </AppText>
         </View>
       ) : null}
@@ -360,7 +360,7 @@ export function GroupTripScreen({ tripId }: { tripId: string }) {
                   testID="group-doc-add"
                 />
                 <AppText variant="caption" tone="textMuted">
-                  Passports, IDs, insurance and medical papers can’t be shared here — keep them in My Trip.
+                  Passports, IDs, insurance and medical papers can’t be shared here — keep them in Prepare → My private papers.
                 </AppText>
               </View>
             </Card>
@@ -405,7 +405,7 @@ export function GroupTripScreen({ tripId }: { tripId: string }) {
             </Card>
           ) : null}
           <AppText variant="caption" tone="textMuted">
-            Private notes stay on each destination and in My Trip.
+            Private notes stay with each place in your own plan.
           </AppText>
         </View>
       ) : null}

@@ -133,7 +133,7 @@ function SectionBody({ trip, sectionId }: { trip: TripSummary; sectionId: string
           <TaskRow
             task={task}
             tint={meta.tint}
-            context={fromInventory ? `From Inventory · ×${link?.quantity ?? 1}` : undefined}
+            context={fromInventory ? `From My gear · ×${link?.quantity ?? 1}` : undefined}
             onToggle={(t) => run(() => toggleTask(owner, t.id), 'Could not update the task.')}
             onOpen={openTask}
             onDelete={(t) => run(() => deleteTask(owner, t.id), 'Could not delete the task.')}
@@ -155,7 +155,7 @@ function SectionBody({ trip, sectionId }: { trip: TripSummary; sectionId: string
   async function moveToSection(task: ChecklistTask, targetId: string) {
     const { sectionExtras } = await getRepositories();
     const clash = await sectionExtras.linkConflict(task.id, targetId);
-    if (clash) throw new Error(`“${clash}” from your Inventory is already in that section.`);
+    if (clash) throw new Error(`“${clash}” from My gear is already in that section.`);
     await useChecklistStore.getState().updateTask(owner!, task.id, { title: task.title, description: task.description, notes: task.notes, priority: task.priority }, { sectionId: targetId });
     // It arrives outside any group of the new section.
     await useSectionExtrasStore.getState().setTaskGroup(targetId, task.id, null);
@@ -167,7 +167,7 @@ function SectionBody({ trip, sectionId }: { trip: TripSummary; sectionId: string
   async function removeTask(task: ChecklistTask) {
     const ok = await confirmAction({
       title: 'Remove this task from the trip?',
-      message: `“${task.title}” is deleted from this checklist.${extras.links[task.id]?.inventoryItemId ? ' The Inventory item it came from is not touched.' : ''}`,
+      message: `“${task.title}” is deleted from this checklist.${extras.links[task.id]?.inventoryItemId ? ' The gear item it came from is not touched.' : ''}`,
       confirmLabel: 'Remove task',
       destructive: true,
     });
@@ -289,7 +289,7 @@ function SectionBody({ trip, sectionId }: { trip: TripSummary; sectionId: string
           </AppText>
         </View>
         {essentialsOpen > 0 ? (
-          <Tag icon="alert-decagram" label={`${essentialsOpen} essential still open`} color={colors.danger} />
+          <Tag icon="alert-decagram" label={`${essentialsOpen} must-do left`} color={colors.danger} />
         ) : null}
       </View>
 
@@ -319,7 +319,7 @@ function SectionBody({ trip, sectionId }: { trip: TripSummary; sectionId: string
           />
           {section && holdsItems(section, ownSettings) ? (
             <Button
-              label={picking ? 'Close Inventory' : 'Add from Inventory'}
+              label={picking ? 'Close My gear' : 'Add from My gear'}
               icon="archive-arrow-down-outline"
               variant="secondary"
               size="sm"
@@ -366,7 +366,7 @@ function SectionBody({ trip, sectionId }: { trip: TripSummary; sectionId: string
         <EmptyState
           icon={meta.icon}
           title="Nothing here yet"
-          message={section && holdsItems(section, ownSettings) ? 'Add a task above, or add things you own with Add from Inventory.' : 'Add your first task using the field above.'}
+          message={section && holdsItems(section, ownSettings) ? 'Add a task above, or add things you own with Add from My gear.' : 'Add your first task using the field above.'}
         />
       ) : reordering ? (
         <SectionArrangeList

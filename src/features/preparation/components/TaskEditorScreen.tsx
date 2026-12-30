@@ -50,8 +50,8 @@ function ProvenanceNote({ task }: { task: ChecklistTask }) {
     <Notice
       tone="info"
       icon="content-copy"
-      title={template ? `Copied from “${template.name}”` : 'Copied from a template'}
-      message="This is the trip's own copy. Editing it here never changes the template, and editing the template never changes this task."
+      title={template ? `Copied from “${template.name}”` : 'Copied from a saved list'}
+      message="This is the trip's own copy. Editing it here never changes the saved list, and editing the saved list never changes this task."
     />
   );
 }
@@ -128,7 +128,7 @@ function TaskForm({ owner, task }: { owner: ChecklistOwner; task: ChecklistTask 
     try {
       if (isTrip && sectionId !== task.sectionId) {
         const clash = await (await getRepositories()).sectionExtras.linkConflict(task.id, sectionId);
-        if (clash) throw new Error(`“${clash}” from your Inventory is already in that section.`);
+        if (clash) throw new Error(`“${clash}” from My gear is already in that section.`);
       }
       await updateTask(owner, task.id, draft, { sectionId });
       if (isTrip && (sectionId !== task.sectionId || groupChoice !== (link?.groupId ?? null))) {
@@ -150,7 +150,7 @@ function TaskForm({ owner, task }: { owner: ChecklistOwner; task: ChecklistTask 
   async function remove() {
     const confirmed = await confirmAction({
       title: 'Delete this task?',
-      message: `“${task.title}” will be removed${isTrip ? ' from this trip' : ' from this template'}.`,
+      message: `“${task.title}” will be removed${isTrip ? ' from this trip' : ' from this saved list'}.`,
       confirmLabel: 'Delete',
       destructive: true,
     });
@@ -181,7 +181,7 @@ function TaskForm({ owner, task }: { owner: ChecklistOwner; task: ChecklistTask 
         </View>
       }
     >
-      <ScreenHeader showBack backIcon="close" eyebrow={isTrip ? 'Trip task' : 'Template task'} title="Edit task" />
+      <ScreenHeader showBack backIcon="close" eyebrow={isTrip ? 'Trip task' : 'Saved list task'} title="Edit task" />
 
       <TextField
         label="Title"
@@ -256,8 +256,8 @@ function TaskForm({ owner, task }: { owner: ChecklistOwner; task: ChecklistTask 
           <Notice
             tone="info"
             icon="archive-outline"
-            title={`From your Inventory: ${itemName(chosenItem)} · ×${chosenQty}`}
-            message="Linked to the original Inventory item. Editing, moving or deleting this task never changes or deletes it."
+            title={`From My gear: ${itemName(chosenItem)} · ×${chosenQty}`}
+            message="Linked to the original gear item. Editing, moving or deleting this task never changes or deletes it."
             testID="task-inventory-source"
           />
           <View style={styles.row}>
@@ -266,12 +266,12 @@ function TaskForm({ owner, task }: { owner: ChecklistOwner; task: ChecklistTask 
             </AppText>
             <MiniStepper label="Quantity to take" value={chosenQty} min={1} max={99} onChange={setQuantity} testID="task-quantity" />
           </View>
-          <Button label="Unlink from Inventory" icon="link-off" variant="ghost" size="sm" onPress={() => setItemId(null)} style={styles.left} testID="task-inventory-unlink" />
+          <Button label="Unlink from My gear" icon="link-off" variant="ghost" size="sm" onPress={() => setItemId(null)} style={styles.left} testID="task-inventory-unlink" />
         </View>
       ) : canHoldItems ? (
         <View style={styles.group} testID="task-inventory-link">
           <AppText variant="label" tone="textSecondary">
-            Inventory item (optional)
+            Gear item (optional)
           </AppText>
           <SearchField value={itemQuery} onChangeText={setItemQuery} placeholder="Link to something you own" testID="task-inventory-search" />
           <View style={styles.chips}>

@@ -215,7 +215,7 @@ export function CategoriesScreen() {
     <Screen testID="categories-screen" bottomInset>
       <ScreenHeader
         showBack
-        eyebrow="Inventory"
+        eyebrow="My gear"
         title="Categories"
         subtitle="Reorder, edit or add categories and subcategories. Changes never alter your items."
         trailing={
@@ -345,7 +345,7 @@ function CategoryForm({ category, parent }: { category?: InventoryCategory; pare
     }
     const confirmed = await confirmAction({
       title: `Delete “${category.name}”?`,
-      message: `${isSub ? 'The group' : 'The category and its groups'} will be removed. Nothing else is deleted: next, choose where its ${itemCount} Inventory ${
+      message: `${isSub ? 'The group' : 'The category and its groups'} will be removed. Nothing else is deleted: next, choose where its ${itemCount} My gear ${
         itemCount === 1 ? 'item' : 'items'
       } and ${packingEntries} trip packing ${packingEntries === 1 ? 'item' : 'items'} should go.`,
       confirmLabel: 'Choose where items go',
@@ -386,7 +386,7 @@ function CategoryForm({ category, parent }: { category?: InventoryCategory; pare
       <ScreenHeader
         showBack
         backIcon="close"
-        eyebrow={parent ? `Subcategory of ${parent.name}` : 'Shared by My Inventory and trip packing'}
+        eyebrow={parent ? `Subcategory of ${parent.name}` : 'Shared by My gear and trip packing'}
         title={category ? 'Edit category' : isSub ? 'New subcategory' : 'New category'}
       />
       {isProtected ? (

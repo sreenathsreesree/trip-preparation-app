@@ -54,7 +54,7 @@ function mapTemplate(row: TemplateRow): TemplateSummary {
 export function validateTemplateInput(input: TemplateInput): Partial<Record<keyof TemplateInput, string>> {
   const errors: Partial<Record<keyof TemplateInput, string>> = {};
   const name = normalizeTitle(input.name);
-  if (name.length === 0) errors.name = 'Give the template a name.';
+  if (name.length === 0) errors.name = 'Give the list a name.';
   else if (name.length > CHECKLIST_LIMITS.templateNameMax)
     errors.name = `Keep it under ${CHECKLIST_LIMITS.templateNameMax} characters.`;
   if (input.description.trim().length > CHECKLIST_LIMITS.templateDescriptionMax)
@@ -104,7 +104,7 @@ export function createTemplateRepository(
 
   async function mustGet(id: string) {
     const template = await getById(id);
-    if (!template) throw new ChecklistError('That template no longer exists.');
+    if (!template) throw new ChecklistError('That saved list no longer exists.');
     return template;
   }
 
@@ -140,7 +140,7 @@ export function createTemplateRepository(
         'UPDATE checklist_templates SET name = ?, description = ?, updated_at = ? WHERE id = ?',
         [clean.name, clean.description, now().toISOString(), id],
       );
-      if (result.changes === 0) throw new ChecklistError('That template no longer exists.');
+      if (result.changes === 0) throw new ChecklistError('That saved list no longer exists.');
       return mustGet(id);
     },
 

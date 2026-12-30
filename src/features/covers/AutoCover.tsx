@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { AppText, Button, Icon, IconButton } from '@/components/ui';
@@ -22,6 +23,7 @@ export function AutoCover({
   compact = false,
   creditAtTop = false,
   hideWhenMissing = false,
+  overlay,
   testID,
 }: {
   subject: { type: 'trip' | 'node'; id: string };
@@ -33,6 +35,8 @@ export function AutoCover({
   creditAtTop?: boolean;
   /** Render nothing (no placeholder or retry panel) until a photo is found; the caller shows its own backdrop. */
   hideWhenMissing?: boolean;
+  /** Drawn over the photo but under its credit line (e.g. a fade behind a title). */
+  overlay?: ReactNode;
   testID?: string;
 }) {
   const { state, refresh, retry, busy } = useAutoCover(subject, query);
@@ -44,6 +48,7 @@ export function AutoCover({
       {cover?.status === 'found' && uri ? (
         <>
           <Image source={imageSource(uri)} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={`${label}: ${cover.title}`} cachePolicy="memory-disk" transition={150} />
+          {overlay}
           <View style={[styles.credit, creditAtTop ? styles.creditTop : styles.creditBottom]}>
             <AppText variant="caption" style={styles.creditText} numberOfLines={1} onPress={() => void openLink(cover.sourceUrl)} testID={testID ? `${testID}-credit` : undefined}>
               {cover.title} · {cover.credit} · {cover.license} · Wikimedia Commons
